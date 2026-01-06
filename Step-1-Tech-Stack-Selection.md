@@ -27,9 +27,9 @@
 | 분류 | 기술 |
 |---|---|
 | Language | TypeScript |
-| Framework | React |
-| Bundler / Dev Server | Vite |
-| Routing | react-router-dom |
+| Framework | Next.js (App Router) |
+| Bundler / Dev Server | Next.js 내장 (Turbopack) |
+| Routing | App Router (내장) |
 | Server State | TanStack Query (React Query) |
 | Client(UI) State | Zustand |
 | Form | React Hook Form |
