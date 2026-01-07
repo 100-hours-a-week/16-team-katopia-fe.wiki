@@ -1,11 +1,11 @@
-# 📌 Katopia Frontend 기술 스택 선정 문서
+# 📌 FITCHECK Frontend 기술 스택 선정 문서
 
 
 ---
 
 ## 1. 기술 스택 선정 목적과 전제
 
-본 프로젝트 **Katopia**는 **이미지 중심의 패션 SNS**로 피드·투표·프로필을 중심으로 한 **인터랙션 중심 웹 애플리케이션**입니다.
+본 프로젝트 **FITCHECK**는 **이미지 중심의 패션 SNS**로 피드·투표·프로필을 중심으로 한 **인터랙션 중심 웹 애플리케이션**입니다.
 
 기술 스택은 단순히 “구현이 쉬운 도구”가 아니라, **실제 서비스 환경에서의 성능과 확장성**을 기준으로 선정했습니다.
 
@@ -24,83 +24,63 @@
 
 ## 2. Frontend 기술 스택 요약
 
-| 분류 | 기술 |
-|---|---|
-| Language | TypeScript |
-| Framework | Next.js (App Router) |
-| Bundler / Dev Server | Next.js 내장 (Turbopack) |
-| Routing | App Router (내장) |
-| Server State | TanStack Query (React Query) |
-| Client(UI) State | Zustand |
-| Form | React Hook Form |
-| Validation | Zod |
-| HTTP Client | Axios |
-| Styling | Tailwind CSS |
-| Code Quality | ESLint, Prettier |
+분류 | 기술
+-- | --
+Language | TypeScript
+Framework | Next.js (App Router)
+Server State | TanStack Query
+Client(UI) State | Zustand
+Form | React Hook Form
+Validation | Zod
+HTTP Client | Axios
+Styling | Tailwind CSS
+Code Quality | ESLint, Prettier
+
 
 ---
 
 ## 1. Framework
 
-### **[Framework] Next.js (App Router)**
+## **[Framework] Next.js (App Router)**
 
-본 프로젝트는 단순한 기능 구현을 넘어 SNS 서비스의 **성능 구조와 콘텐츠 노출 특성**을 고려하여 프레임워크를 선택했습니다.
+FITCHECK는 이미지 중심 콘텐츠와 사용자 인터랙션이 동시에 중요한 서비스입니다.  
+이에 따라 **초기 로딩 성능과 화면 렌더링 효율**을 고려해 Next.js를 선택했습니다.
 
 ### 서비스 특성 요약
 
 - 이미지 중심의 홈 피드
 - 로그인 기반 개인화 콘텐츠
-- 게시물, 투표, 프로필 등 콘텐츠 단위 페이지 존재
+- 게시물·투표·프로필 등 콘텐츠 단위 페이지 존재
 - 비로그인 사용자도 일부 콘텐츠 접근 가능
 
-> 즉, **앱형 인터랙션과 콘텐츠 노출 구조가 공존하는 서비스**입니다.
+> 즉, **앱 형태의 인터랙션과 웹 콘텐츠 특성이 함께 요구되는 서비스**입니다.
 
 ---
 
 ### React + Vite (CSR) 구조의 한계
 
-React + Vite는 빠른 개발 경험을 제공하지만, CSR 기반 구조로 인해 다음과 같은 제약이 있습니다.
+React + Vite는 개발 속도가 빠르지만,  
+CSR 구조 특성상 초기 화면 렌더링과 이미지 로딩을  
+모두 클라이언트에서 처리해야 합니다.
 
-- 초기 HTML에 콘텐츠 정보가 포함되지 않음 → JS 번들 로딩 이후 렌더링 시작
-- 초기 FCP/LCP가 네트워크 및 디바이스 성능에 종속
-- 이미지 로딩 시작 시점이 늦어 LCP 지연 가능성
+- 초기 화면은 JS 로딩 이후에 렌더링
+- 이미지 로딩 시작 시점이 늦어질 수 있음
+- 초기 체감 성능이 네트워크 환경에 크게 의존
 
-> 이를 해결하려면 별도의 SSR 또는 프리렌더링 구조를 추가해야 하며, 이는 프로젝트 복잡도와 유지 비용을 증가시킵니다.
+> 이를 보완하려면 추가적인 렌더링 전략 설계가 필요하며,  
+> 이는 프로젝트 복잡도를 증가시킬 수 있다고 판단했습니다.
 
 ---
 
 ### Next.js 선택 이유
 
-#### 서버 렌더링 기반 초기 화면 제공
+- 서버에서 초기 HTML을 제공하여 **초기 화면을 빠르게 표시**
+- 이미지 중심 서비스에 적합한 **이미지 최적화 기본 제공**
+- 페이지 단위 접근 시에도 **안정적인 초기 사용자 경험 제공**
 
-- 요청 시 서버에서 HTML 생성
-- 브라우저가 즉시 콘텐츠를 표시 가능
-- 초기 체감 성능(FCP) 개선
-
-#### 이미지 중심 서비스에 최적화된 성능 구조
-
-- `next/image`를 통한 자동 이미지 최적화
-- WebP 변환, lazy loading, 우선 로딩 지원
-- LCP 개선에 유리
-
-#### 리렌더링 범위 최소화
-
-- React Server Components 기반 구조
-- 정적 UI는 서버에서 렌더링
-- 인터랙션 영역만 클라이언트 컴포넌트로 분리
-
-> 상태 변경 시 **필요한 영역만 리렌더링**
-
-#### 콘텐츠 단위 페이지 설계에 유리
-
-- 게시물 / 프로필 단위 페이지를 서버에서 렌더링
-- 외부 접근 시 의미 있는 HTML 제공
-
-> 본 서비스는 이미지 중심 SNS로, 초기 로딩 성능과 렌더링 효율이 사용자 경험에 직접적인 영향을 미칩니다.  
->  
-> React + Vite는 개발 속도 면에서는 장점이 있지만, 성능 구조와 콘텐츠 단위 노출을 고려했을 때 추가적인 설계 비용이 발생한다고 판단했습니다.  
->  
-> 이에 따라 FCP/LCP 개선과 리렌더링 최소화를 동시에 만족할 수 있는 Next.js(App Router)를 선택했습니다.
+FITCHECK는 초기 화면 인상이 중요한 이미지 중심 SNS이기 때문에,  
+제한된 개발 기간 내 안정적인 성능을 확보할 수 있는  
+**Next.js를 프레임워크로 선택했습니다.**
 
 ---
 
