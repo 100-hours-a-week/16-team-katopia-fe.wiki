@@ -205,7 +205,7 @@ FITCHECK는 투표, 팔로우, 게시물 등 서로 강하게 연결된 데이�
 
 ---
 
-### TanStack Query ^5.x
+### TanStack Query ^5.x 선택 이유
 
 구분 | TanStack Query 4.x | TanStack Query 5.x
 -- | -- | --
@@ -238,7 +238,7 @@ FITCHECK와 같이 인터랙션 빈도가 높은 서비스에서는 이러한 �
 
 ---
 
-<h3><strong>Zustand 4.x</strong></h3>
+<h3><strong>Zustand 4.x 선택 이유 </strong></h3>
 
 구분 | Zustand 3.x | Zustand 4.x
 -- | -- | --
@@ -266,7 +266,7 @@ FITCHECK에서는 Zustand를 서버 상태가 아닌 UI 상태 전용 관리 도
 Zustand 4.x는 이러한 UI 상태를 가볍고 명확하게 관리하기에 가장 적합한 구조를 제공한다고 판단했습니다.
 
 ---
-<h3><strong>React Hook Form ^7.x</strong></h3>
+<h3><strong>React Hook Form ^7.x 선택 이유 </strong></h3>
 
 구분 | React Hook Form 6.x | React Hook Form 7.x
 -- | -- | --
@@ -295,7 +295,7 @@ FITCHECK와 같이 회원가입, 프로필 수정, 게시물 작성 등 폼 기�
 
 ---
 
-<h3>Zod ^3.x</h3>
+<h3><strong>Zod ^3.x 선택 이유</strong></h3>
 
 구분 | Zod 2.x | Zod 3.x
 -- | -- | --
