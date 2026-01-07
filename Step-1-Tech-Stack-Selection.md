@@ -25,7 +25,7 @@
 
 | 분류 | 기술 | 버전 |
 |---|---|---|
-| Framework | Next.js (App Router) | ^14.x |
+| Framework | Next.js (App Router) | ^16.x |
 | Language | TypeScript | ^5.x |
 | Server State | TanStack Query | ^5.x |
 | Client(UI) State | Zustand | ^4.x |
