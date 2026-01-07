@@ -26,7 +26,7 @@
 ---
 
 ## 📊 성능 정의 및 측정 기준 (Web Vitals)
-<details> <summary><strong>사용자 체감 성능 & 인터랙션 안정성 정의</strong></summary>
+<details> <summary><strong><h2>사용자 체감 성능 & 인터랙션 안정성 정의</h2></strong></summary>
 
 사용자 체감 성능과 인터랙션 안정성은 단순한 페이지 로딩 시간만으로 판단하기 어렵습니다.
 
