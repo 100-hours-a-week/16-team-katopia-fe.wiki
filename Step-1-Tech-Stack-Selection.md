@@ -31,9 +31,7 @@
 | Client(UI) State | Zustand | ^4.x |
 | Form | React Hook Form | ^7.x |
 | Validation | Zod | ^3.x |
-| HTTP Client | Axios | ^1.x |
 | Styling | Tailwind CSS | ^3.x |
-| Code Quality | ESLint, Prettier | ESLint ^8.x / Prettier ^3.x |
 
 
 
