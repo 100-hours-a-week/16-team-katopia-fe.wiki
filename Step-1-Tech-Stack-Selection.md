@@ -139,9 +139,7 @@ Next.js와 React + Vite를 주요 후보로 비교 검토했습니다.
 | Validation | Zod | `^3.x` | 스키마 기반 검증 |
 | Styling | Tailwind CSS | `^3.x` | Zero-runtime CSS |
 
----
-
-<details> <summary><h2>핵심 기술별 선택 근거</h2></summary>
+<details> <summary><h2>### ✅ 핵심 기술별 선택 근거</h2></summary>
 
 ### Next.js (App Router) ^16.x를 선택한 이유
 
