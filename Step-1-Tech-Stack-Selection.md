@@ -139,7 +139,7 @@ Next.js와 React + Vite를 주요 후보로 비교 검토했습니다.
 | Validation | Zod | `^3.x` | 스키마 기반 검증 |
 | Styling | Tailwind CSS | `^3.x` | Zero-runtime CSS |
 
-<details> <summary><h2> ✅ 핵심 기술별 선택 근거</h2></summary>
+<details> <summary><h2> ✅ 핵심 기술별 버전 선택 근거</h2></summary>
 
 ### Next.js (App Router) ^16.x를 선택한 이유
 
@@ -322,7 +322,7 @@ Zod 3.x는 스키마 정의를 기준으로 런타임 검증과 TypeScript 타�
 
 </details>
 
-## Framework — Next.js (App Router)
+## 1️⃣ Framework — Next.js (App Router)
 
 ### 왜 Next.js인가
 
@@ -388,8 +388,7 @@ FITCHECK는
 - Lazy Loading 기본 적용
 - 레이아웃 공간 선확보로 CLS 방지
 
-특히 피드, 썸네일, 프로필처럼  
-**같은 이미지가 다양한 크기로 반복 사용되는 구조**에서 효과가 큽니다.
+특히 피드, 썸네일, 프로필처럼 **같은 이미지가 다양한 크기로 반복 사용되는 구조**에서 효과가 큽니다.
 
 ---
 
@@ -411,7 +410,7 @@ React + Vite에서도 이미지 최적화는 가능하지만,
 
 ---
 
-## Language — TypeScript
+## 2️⃣ Language — TypeScript
 
 ### 왜 TypeScript인가
 
@@ -435,7 +434,7 @@ TypeScript를 통해
 
 ---
 
-## State Architecture
+## 3️⃣ State Architecture
 
 ### Server State — TanStack Query
 
@@ -453,22 +452,20 @@ TanStack Query는
 
 ### Client State — Zustand
 
-Zustand는  
-**서버 상태가 아닌 UI 상태만을 가볍게 관리**하기 위한 선택입니다.
+Zustand는 **서버 상태가 아닌 UI 상태만을 가볍게 관리**하기 위한 선택입니다.
 
 - 모달 상태
 - 필터 선택
 - 임시 UI 상태
 
-Redux 대비 보일러플레이트가 없고,  
-Concurrent Rendering 환경에서도 안정적으로 동작합니다.
+Redux 대비 보일러플레이트가 없고, Concurrent Rendering 환경에서도 안정적으로 동작합니다.
 
 → 서버 상태는 TanStack Query  
 → UI 상태는 Zustand로 역할 분리
 
 ---
 
-## Form & Validation
+## 4️⃣ Form & Validation
 
 ### React Hook Form
 
@@ -489,7 +486,7 @@ Concurrent Rendering 환경에서도 안정적으로 동작합니다.
 
 ---
 
-## Styling — Tailwind CSS
+## 5️⃣ Styling — Tailwind CSS
 
 ### 선택 이유
 
