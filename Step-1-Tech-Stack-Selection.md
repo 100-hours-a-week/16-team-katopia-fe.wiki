@@ -35,7 +35,7 @@
 
 이러한 체감 요소는 **Web Vitals 지표를 통해 정량적으로 관찰**합니다.
 
----
+
 
 ## 사용자 체감 성능 (Perceived Performance)
 
@@ -71,7 +71,7 @@
   - Next.js 16 Streaming Rendering을 활용
   - 인터랙션 요소 우선 하이드레이션
 
----
+
 
 ## 인터랙션 안정성 (Interaction Stability)
 
