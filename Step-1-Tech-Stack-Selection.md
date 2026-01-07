@@ -23,17 +23,18 @@
 
 ## 2. Frontend 기술 스택 요약
 
-분류 | 기술
--- | --
-Language | TypeScript
-Framework | Next.js (App Router)
-Server State | TanStack Query
-Client(UI) State | Zustand
-Form | React Hook Form
-Validation | Zod
-HTTP Client | Axios
-Styling | Tailwind CSS
-Code Quality | ESLint, Prettier
+| 분류 | 기술 | 버전 |
+|---|---|---|
+| Language | TypeScript | ^5.x |
+| Framework | Next.js (App Router) | ^14.x |
+| Server State | TanStack Query | ^5.x |
+| Client(UI) State | Zustand | ^4.x |
+| Form | React Hook Form | ^7.x |
+| Validation | Zod | ^3.x |
+| HTTP Client | Axios | ^1.x |
+| Styling | Tailwind CSS | ^3.x |
+| Code Quality | ESLint, Prettier | ESLint ^8.x / Prettier ^3.x |
+
 
 
 ---
