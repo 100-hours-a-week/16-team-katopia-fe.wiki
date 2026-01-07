@@ -165,7 +165,7 @@ Next.js 15까지는 번들러 선택, 렌더링 최적화, 프리페치 전략�
 
 ---
 
-### **TypeScript ^5.x
+### TypeScript ^5.x
 
 구분 | TypeScript 4.x | TypeScript 5.x
 -- | -- | --
