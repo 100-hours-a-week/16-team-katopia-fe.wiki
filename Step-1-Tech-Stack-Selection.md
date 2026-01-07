@@ -141,7 +141,7 @@ Next.js와 React + Vite를 주요 후보로 비교 검토했습니다.
 
 ---
 
-## 핵심 기술별 선택 근거
+<details> <summary><h2>핵심 기술별 선택 근거</h2></summary>
 
 ### Next.js (App Router) ^16.x를 선택한 이유
 
@@ -321,6 +321,8 @@ Zod 3.x는 스키마 정의를 기준으로 런타임 검증과 TypeScript 타�
 이러한 특성 덕분에 Zod 3.x는 서비스가 확장될수록 유지보수성과 데이터 일관성을 안정적으로 확보할 수 있는 선택지라고 판단했습니다.
 
 ---
+
+</details>
 
 ## Framework — Next.js (App Router)
 
