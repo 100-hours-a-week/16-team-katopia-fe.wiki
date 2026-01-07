@@ -42,7 +42,6 @@
 
 * **Lighthouse**: 초기 로딩 성능 및 권장 사항 체크 (Next.js 도입 전/후 점수 비교).
 * **React Profiler**: Zustand의 컴포넌트 격리 렌더링 효율 실시간 모니터링.
-* **Network Tab (Waterfall)**: API 호출 순서와 SSR을 통한 데이터 전달 효율 검증.
 
 ---
 
