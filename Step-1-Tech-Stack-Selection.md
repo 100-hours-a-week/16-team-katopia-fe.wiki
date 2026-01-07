@@ -443,7 +443,7 @@ TanStack Query는
 **즉각적인 피드백이 중요한 인터랙션**에서 필수적입니다.
 
 <details>
-<summary><strong><h3>Cache Strategy — Next.js Cache vs TanStack Query</h3></strong></summary>
+<summary><h3><strong>Cache Strategy — Next.js Cache vs TanStack Query</strong></h3></summary>
 
 </br>
 TanStack Query를 사용하는 이유는 단순히 “캐싱을 하기 위함”이 아니라, **Next.js의 서버 캐시와 역할이 다르기 때문**입니다.
@@ -454,29 +454,14 @@ FITCHECK에서는 두 캐시를 대체 관계가 아닌 **서로 보완하는 �
 
 ### 캐싱의 위치와 목적 차이
 
-**Next.js Cache (Server-side Cache)**
-
-- **위치**
-  - 서버 메모리 또는 파일 시스템
-- **목적**
-  - 동일한 API 요청에 대해 DB / 외부 API 재호출 방지
-  - 서버 부하 감소 및 응답 속도 개선
-- **적합한 경우**
-  - 비로그인 피드
-  - 공통 콘텐츠
-  - SEO가 필요한 페이지
-
-**TanStack Query Cache (Client-side Cache)**
-
-- **위치**
-  - 사용자 브라우저 메모리
-- **목적**
-  - 페이지 이동 시 데이터를 즉시 표시
-  - 클라이언트 리렌더링 최소화
-- **적합한 경우**
-  - 개인화 데이터
-  - 인터랙션 중심 UI
-  - 실시간성 요구 화면
+| 구분 | **Next.js Cache (Server-side)** | **TanStack Query Cache (Client-side)** |
+| --- | --- | --- |
+| **캐싱 위치** | 서버 메모리 또는 파일 시스템 | 사용자 브라우저 메모리 |
+| **주요 목적** | 동일 API 요청에 대한 DB / 외부 API 재호출 방지 | 페이지 이동 시 데이터 즉시 표시 |
+|  | 서버 부하 감소 및 응답 속도 개선 | 클라이언트 리렌더링 최소화 |
+| **적합한 데이터** | 비로그인 피드 | 개인화 데이터 |
+|  | 공통 콘텐츠 | 인터랙션 중심 UI |
+|  | SEO가 필요한 페이지 | 실시간성 요구 화면 |
 
 ---
 
