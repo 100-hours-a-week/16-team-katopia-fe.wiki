@@ -28,10 +28,7 @@
 <details> <summary><h3>사용자 체감 성능 & 인터랙션 안정성 정의</h3></summary>
 
 사용자 체감 성능과 인터랙션 안정성은 단순한 페이지 로딩 시간만으로 판단하기 어렵습니다.
-
-이미지 비중이 높고 상태 변경이 잦은 서비스에서는  
-**“언제 보이기 시작했는지”**와 **“얼마나 즉각적으로 반응하는지”**가 핵심 기준이 됩니다.
-
+이미지 비중이 높고 상태 변경이 잦은 서비스에서는 “언제 보이기 시작했는지”와 “얼마나 즉각적으로 반응하는지”가 핵심 기준이 됩니다.
 이러한 체감 요소는 **Web Vitals 지표를 통해 정량적으로 관찰**합니다.
 
 
@@ -39,7 +36,6 @@
 ## 사용자 체감 성능 (Perceived Performance)
 
 ### LCP (Largest Contentful Paint)
-
 - **측정 대상**
   - 패션 SNS의 핵심 콘텐츠인 메인 코디 이미지가 완전히 표시되는 시점
 - **전략**
@@ -47,7 +43,6 @@
   - 일반 `<img>` 대비 LCP 단축
 
 ### FCP (First Contentful Paint)
-
 - **측정 대상**
   - 초기 진입 시 첫 콘텐츠가 화면에 나타나는 시점
 - **전략**
@@ -55,7 +50,6 @@
   - CSR 기반 React + Vite 대비 빈 화면 노출 최소화
 
 ### CLS (Cumulative Layout Shift)
-
 - **측정 대상**
   - 이미지 로딩 중 UI가 밀리는 현상
 - **전략**
@@ -63,7 +57,6 @@
   - Placeholder 적용을 통한 레이아웃 안정성 확보
 
 ### TTI (Time to Interactive)
-
 - **측정 대상**
   - 화면 노출 후 실제 투표/좋아요 버튼 클릭 가능 시점
 - **전략**
@@ -75,7 +68,6 @@
 ## 인터랙션 안정성 (Interaction Stability)
 
 ### INP (Interaction to Next Paint)
-
 - **측정 대상**
   - 투표 버튼 클릭 후 UI 반영까지의 지연 시간
 - **전략**
@@ -83,7 +75,6 @@
   - 서버 응답 이전에 UI 즉시 반영하여 INP 최소화
 
 ### FPS 및 메모리 안정성
-
 - **측정 대상**
   - 홈 피드 무한 스크롤 시 프레임 드랍 여부
 - **전략**
@@ -93,7 +84,6 @@
 ---
 
 ## 성능 측정 및 검증 도구
-
 - **Lighthouse**
   - Web Vitals 기반 초기 로딩 성능 점수 비교
 - **React Profiler**
@@ -123,15 +113,15 @@ Next.js와 React + Vite를 주요 후보로 비교 검토했습니다.
 
 ## 최종 프론트엔드 기술 스택
 
-| 분류 | 기술 | 버전 | 비고 |
-| --- | --- | --- | --- |
-| Framework | Next.js (App Router) | `^16.x` | Turbopack & React 19 |
-| Language | TypeScript | `^5.x` | 정교한 타입 추론 |
-| Server State | TanStack Query | `^5.x` | 서버 상태 관리 |
-| Client State | Zustand | `^4.x` | UI 전역 상태 |
-| Form | React Hook Form | `^7.x` | 비제어 컴포넌트 |
-| Validation | Zod | `^3.x` | 스키마 기반 검증 |
-| Styling | Tailwind CSS | `^3.x` | Zero-runtime CSS |
+| 분류 | 기술 | 버전 | 
+| --- | --- | --- | 
+| Framework | Next.js (App Router) | `^16.x` | 
+| Language | TypeScript | `^5.x` | 
+| Server State | TanStack Query | `^5.x` | 
+| Client State | Zustand | `^4.x` | 
+| Form | React Hook Form | `^7.x` | 
+| Validation | Zod | `^3.x` | 
+| Styling | Tailwind CSS | `^3.x` | 
 
 <details> <summary><h2> ✅ 핵심 기술별 버전 선택 근거</h2></summary>
 
