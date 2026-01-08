@@ -83,23 +83,20 @@
 
 ### Next.js (App Router) ^16.x를 선택한 이유
 
-| 구분 | Next.js 15 | Next.js 16 |
-| --- | --- | --- |
-| 기본 번들러 | Webpack | **Turbopack (기본)** |
-| Turbopack 상태 | 실험적 | **정식 안정화** |
-| React 버전 | React 18 | **React 19** |
-| React Compiler | 미지원 / 실험적 | **기본 지원** |
-| 렌더링 최적화 | 개발자 수동 | **컴파일러 자동** |
-| Prefetch 전략 | 페이지 단위 | **Incremental Prefetching** |
 
-Next.js 15까지는 번들러 선택, 렌더링 최적화, 프리페치 전략을 개발자가 직접 설계하고 관리해야 했습니다.
+구분 | Next.js 15 | Next.js 16
+-- | -- | --
+기본 번들러 | Webpack | Turbopack (기본)
+React 버전 | React 18 | React 19
+렌더링 최적화 | 개발자 수동 최적화 | React Compiler 자동 최적화
+Prefetch 전략 | 페이지 단위 | Incremental Prefetching
 
-즉, 성능을 구현할 수는 있었지만 **기본 설정만으로 성능이 보장되지는 않았습니다.**
+#### 1. 번들러 관점: Webpack -> Turbopack
+Next.js 15까지는 Webpack을 기본 번들러로 사용했습니다. Webpack은 안정적이지만 모듈 그래프 전체를 기준으로 빌드를 수행하기 때문에 개발 단계에서 코드 변경 시 빌드 속도가 점진적으로 느려지는 한계가 있었습니다.</br>
+반면, Next.js 16버전에서의 Turbopack은 Rust 기반의 병렬 처리 구조를 통해 개발 환경에서 빠른 빌드 속도를 제공합니다. </br>
+기존 Webpack이 Javascript로 작성되어 단일 스레드 처리 방식이었던 반면, Turbopack은 멀티 스레드 병렬 처리를 통해 컴파일과 번들링을 동시에 수행할 수 있어 속도면에서 차이를 보인다는 장점이 있습니다.
 
-반면 Next.js 16에서는 Turbopack,React Compiler, Incremental Prefetching 이 모두가 **프레임워크 기본 동작으로 포함**되어 있습니다.
 
-이로 인해 개발 단계에서는 빌드 및 리로드 시간이 단축되고 렌더링 단계에서는 불필요한 리렌더링이 감소하며 네트워크 관점에서는 중복 요청이 최소화됩니다.
-이미지와 인터랙션 비중이 높은 FITCHECK의 특성상, 이와 같은 기본 성능 보장이 가능한 Next.js 16이 가장 적합한 선택이라고 판단했습니다.
 
 ---
 
