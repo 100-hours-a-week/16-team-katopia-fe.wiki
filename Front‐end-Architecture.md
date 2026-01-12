@@ -15,7 +15,7 @@
 * **핵심 내용:** 프로젝트 목적에 부합하는 프론트엔드 도구 선정 및 각 기술별 선택이유 정리
 
 ### 2️⃣ [Phase 2] 유저 플로우 차트 (User Flow)
-* **[상세 문서 바로가기](./Step-2-User-Flow-Chart)**
+* **[상세 문서 바로가기](https://miro.com/app/board/uXjVGSIe7uo=/?share_link_id=654234032049)**
 * **핵심 내용:** 비즈니스 로직의 시각화, 예외 상황(Exception Handling)을 포함한 사용자 경험 설계 및 데이터 흐름 파악
 
 ### 3️⃣ [Phase 3] 도메인 테크 스펙 (Tech Spec)
