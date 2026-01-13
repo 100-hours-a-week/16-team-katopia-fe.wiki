@@ -46,5 +46,4 @@
 ---
 
 ## 🔗 Quick Links
-* **Design 가이드 (Figma):** [링크를 입력하세요]
-* **피드백 (Notion):** [링크를 입력하세요]
+* **Design 가이드 (Figma):** [링크바로가기](https://www.figma.com/design/I0TkqMotclrLxA8g2g8l9k/-katopia-3%EA%B8%B0-16%ED%8C%80-%EA%B8%B0%ED%9A%8D-%ED%95%8F-%EC%B2%B4%ED%81%AC-?node-id=12506-13076&m=dev&t=ri3hhGRJyAvzxGMH-1)
