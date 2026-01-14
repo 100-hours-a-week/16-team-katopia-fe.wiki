@@ -514,7 +514,675 @@ interface NicknameInputProps {
 }
 ```
 
-- 내부 상태 & 이벤트
+- **내부 상태 & 이벤트**
   - 입력값 변경 시 `onChange` 호출
   - 길이 / 허용 문자 실시간 검증
+- **에러처리 / 엣지케이스**
+  - 2자 미만 / 10자 초과
+  - 특수문자 포함
+  - 에러 메시지 즉시 노출
 
+---
+`NicknameCheckButton`
+- **개요(Overview)**
+  - 역할
+   - 닉네임 중복 여부를 서버에 요청하여 확인
+- **props & Interface**
+```tsx
+interface NicknameCheckButtonProps {
+  nickname: string;
+  onSuccess: () => void;
+  onError: (message: string) => void;
+}
+```
+- **내부 상태 & 이벤트**
+  - 클릭 시 `GET /api/members/nickname/check`
+  - 로딩 중 버튼 disabled
+- **에러처리 / 엣지케이스**
+  - 중복 닉네임
+  - 서버 오류
+  - 네트워크 오류
+
+---
+`GenderSelector`  : 성별 선택(단일 선택)
+
+`BodyInfoInput`  : 키, 몸무게 입력( 숫자 입력만 허용, 단위 고정 표시(cm, kg) )
+
+`StylePreferenceSelector` : 선호 스타일 다중 선택(최대 2개)
+
+****
+
+`TermsAgreement`
+- **개요(Overview)**
+  - 역할
+    - 회원가입 및 프로필 설정 과정에서 이용약관, 개인정보 수집/이용 동의 등 약관 종의 항목을 체크박스 형태로 제공
+    - 필수 약관 동의 여부를 상위 페이지에서 판단할 수 있도록 상태를 전달
+  - 디자인 시안
+    - 약관 항목 리스트 + 체크 박스 UI
+    - 약관 제목 클릭 시 전문 확인 가능 (모달 또는 새 화면)
+    - 필수 항목은 * 또는 강조 스타일로 구분
+
+- **props & Interface**
+```tsx
+interface TermsAgreementProps {
+  terms: {
+    id: string;
+    title: string;
+    contentUrl: string; // 약관 전문 링크
+    required: boolean;
+  }[];
+  onAgreeChange: (agreedIds: string[]) => void;
+}
+
+```
+
+  - terms(required)
+    - 화면에 표시할 약관 목록
+    - 각 약관은 고유 id를 가지며, 필수/선택 여부를 포함
+  - onAgreeChange(required)
+    - 사용자가 체크 박스를 변경할 때 마다 호출
+    - 현재 동의된 약간 id 목록을 상위 컴포넌트로 전달
+
+- **내부 상태 & 이벤트**
+  - 내부 상태
+    - agreeIds : string[]
+        - 현재 사용자가 동의한 약관 id 목록
+  - 이벤트 흐름
+    1. 체크 박스 클릭
+    2. agreeIds 업데이트
+    3. onAgreeChange(agreeIds) 호출
+  - 약관 제목 클릭 시
+    - contentUrl을 기준으로 약관 전문 UI 노출
+    - 모달 또는 라우트 이동 방식(구현 선택)
+
+- **에러처리/엣지케이스**
+  - 필수 약관 미동의 상태
+    - 버튼 비활성화(ProfileSubmitButton disabled)
+    - 또는 제출 시 상위 페이지에서 에러 메시지 표시
+  - 약관 목록이 비어 있는 경우
+    - 컴포넌트 렌더링 생략 또는 경고 로그 출력
+  - 약관 전문 로딩 실패
+    - 토스트 또는 인라인 에러 메시지 표시
+
+- **스타일링**
+  - tailwind CSS 사용
+  - 체크박스 영역 터치 영역 확대(모바일 UX 고려)
+  - 약관 전문은 Lazy Loading 적용 가능(모달 방식일 경우)
+
+- **StoryBook**
+  - Only Required Terms
+    - 필수 약관만 존재하는 경우
+  - Required + Optional Mixed
+    - 필수 + 선택 약관 혼합
+  - Unchecked Required
+    - 필수 미동의 상태
+  - All checked
+    - 모든 약관 동의 완료 상태
+
+---
+**`ProfileSubmitButton`**
+- **개요(Overview)**
+    - 역할
+        - 프로필 설정 플로우의 최종 제출 트리거 역할
+        - 필수 입력값 약관 동의 상태에 따라 버튼 활성/ 비활성 상태를 명확히 표현하고, 사용자가 현재 진행 가능 여부를 즉시 인지하도록 함.
+    - 설계 의도
+        - 단순 UI 버튼이 아닌, 프로필 설정 완료 가능 여부를 시각적으로 전달하는 컨트롤 컴포넌트
+        - 실제 검증 로직은 상위 페이지에서 관리하고, 버튼은 상태 표현과 이벤트 전달에만 집중
+- **디자인 시안**
+    - 기본 상태 : 비활성
+    - 모든 조건 충족 시 : 활성 상태
+    - 로딩 중 : 스피너 또는 로딩 텍스트 표시
+
+- **Props & Interface**
+
+```tsx
+interface ProfileSubmitButtonProps {
+disabled:boolean;
+isLoading?:boolean;
+onSubmit:() =>void;
+}
+```
+
+- **`disabled` (required)**
+    - 필수 입력값 또는 약관 동의가 충족되지 않았을 경우 `true`
+    - 버튼 비활성화 및 클릭 방지
+- **`isLoading` (optional)**
+    - 프로필 저장 API 호출 중 여부
+    - `true`일 경우 버튼 클릭 비활성 + 로딩 UI 표시
+- **`onSubmit` (required)**
+    - 버튼 클릭 시 실행할 제출 이벤트 핸들러
+    - 실제 프로필 저장 API 호출은 상위 페이지에서 처리
+
+- **내부 상태 & 이벤트**
+    - 내부 상태 없음 (Stateless Component)
+    - 이벤트 흐름
+        1. 버튼 클릭
+        2. `disabled === false && isLoading !== true` 인 경우에만
+        3. `onSubmit()` 호출
+    - 클릭 방지 조건
+        - `disabled === true`
+        - `isLoading === true`
+- **에러 처리 / 엣지 케이스**
+    - 필수 조건 미충족 상태
+        - 버튼 비활성화
+        - 추가 에러 메시지는 상위 컴포넌트에서 표시
+    - API 요청 실패
+        - `isLoading` 해제
+        - 토스트 메시지 또는 인라인 에러는 상위 페이지에서 처리
+    - 중복 제출 방지
+        - `isLoading === true` 동안 클릭 차단
+
+- **스타일링**
+    - Tailwind CSS 사용
+    - 상태별 스타일 구분
+        - Disabled
+            - 흐린 색상
+            - `cursor-not-allowed`
+        - Enabled
+            - Primary Color
+            - 터치 영역 확대 (모바일 UX)
+        - Loading
+            - 버튼 내부 스피너 또는 “처리 중…” 텍스트
+    - 하단 고정 버튼 레이아웃(Safe Area 고려)
+
+- **Storybook**
+    - Disabled
+        - 필수 입력 미완료 상태
+    - Enabled
+        - 모든 조건 충족 상태
+    - Loading
+        - 제출 중 상태
+    - Mobile Viewport
+        - 모바일 기준 하단 고정 버튼 UX 확인
+---
+
+**`LogoutButton`** 
+
+- **개요(Overview)**
+    - 역할
+        - 인증된 사용자의 세션을 종료하는 트리거 컴포넌트
+    - 책임
+        - 로그아웃 의도 전달
+        - 인증 상태 초기화는 Store에 위임
+- **Props & Interface**
+
+```tsx
+interface LogoutButtonProps {
+onLogout:() => void;
+}
+```
+
+- **내부 상태 & 이벤트**
+    - 내부 상태 없음
+    - 클릭 시
+        - `authStore.clearAuth()`
+        - Query Cache clear
+        - `/home` 이동
+- **에러 처리 / 엣지 케이스**
+    - 네트워크 오류와 무관하게
+        - 클라이언트 인증 상태 우선 종료
+    - 중복 클릭 시
+        - 추가 처리 없음 (idempotent)
+
+---
+**`WithdrawAccountButton`**
+- **개요(Overview)**
+    - 역할
+        - 회원탈퇴 최종 실행 트리거
+    - 책임
+        - 사용자 의도 명확화 이후 API 호출
+- **Props & Interface**
+
+```tsx
+interface WithdrawAccountButtonProps {
+  disabled: boolean;
+  isLoading?: boolean;
+  onWithdraw: () => void;
+}
+```
+
+- **내부 이벤트 흐름**
+    1. 모달창 확인
+    2. 탈퇴 확인 버튼 클릭 시 `DELETE /api/members` 호출
+- **에러 처리 / 엣지 케이스**
+    - API 실패
+        - 인증 상태 유지
+        - 재시도 가능
+    - 탈퇴 성공
+        - 모든 상태 초기화
+        - Query Cache clear
+
+---
+
+## 상태 관리 전략 (State Management Strategy)
+### Global State (Zustand) 
+### `authStore`
+
+> 인증 상태는 여러 페이지 및 컴포넌트에서 공통으로 참조되므로 전역 상태로 관리한다.
+> 
+
+```tsx
+interface AuthState {
+  isAuthenticated:boolean;
+  accessToken:string |null;
+  user:User |null;
+
+  setAuth:(token:string,user:User) =>void;
+  clearAuth:() => void;
+}
+
+```
+
+**관리 대상**
+
+- 로그인 여부
+- Access Token (메모리 기반)
+- 로그인 사용자 정보
+
+**상태 변경 시점**
+
+- OAuth 로그인 성공 시 → `setAuth` 호출, 인증 상태 활성화
+- 토큰 만료 / 인증 실패 시 → `clearAuth` , 인증상태 초기화
+- 로그아웃 시 → `clearAuth` , 사용자 정보 및 토큰 제거
+
+**설계 의도**
+
+- 인증 여부와 사용자 데이터 책임을 분리
+- `memberId` 를 단일 진입점으로 사용하여 모든 사용자 관련 API 호출의 기준점으로 활용
+- Access Token은 메모리 기반 저장으로 보안 리스크 최소화
+
+---
+
+### **Server Cache State (TanStack Query)**
+
+- **대상 API**
+    - `GET /api/members/{id}`
+- **관리 대상**
+    - 로그인 사용자 상세 정보
+        - 프로필 정보
+        - 팔로워, 팔로잉, 게시글 집계 정보
+- **설계 의도**
+    - 사용자 정보는 서버를 Single Source of Truth로 유지
+    - 사용자 정보 변경 가능성이 높고 보안 민감하므로 클라이언트 전역 상태에 저장하지 않음.
+    - `memberId` 기반 명시적 조회로 API 책임 명확화
+
+### **Query 설정 예시**
+
+```tsx
+const memberId = authStore.memberId;
+
+useQuery({
+queryKey: ['member', memberId],
+queryFn:() =>fetchMember(memberId),
+enabled: authStore.isAuthenticated && !!memberId,
+staleTime:0,
+});
+
+```
+
+### `profileSetupStore`
+
+> 프로필 설정은 여러 입력 컴포넌트에서 단계적으로 누적되는 임시 상태이므로 페이지 단위 로컬 상태가 아닌 전역 상태로 관리한다.
+> 
+
+```tsx
+interface ProfileSetupState {
+  profileImageUrl: string | null;
+  nickname: string;
+  isNicknameChecked: boolean;
+  gender: 'M' | 'F' | null;
+  heightCm: number | null;
+  weightKg: number | null;
+  stylePreferences: string[];
+  agreedTermIds: string[];
+
+  setProfileImage: (url: string | null) => void;
+  setNickname: (nickname: string) => void;
+  confirmNickname: () => void;
+  setGender: (gender: 'M' | 'F') => void;
+  setBodyInfo: (height: number, weight: number) => void;
+  setStylePreferences: (styles: string[]) => void;
+  setAgreedTerms: (termIds: string[]) => void;
+
+  resetProfileSetup: () => void;
+}
+
+```
+
+**관리대상**
+
+- 프로필 설정 진행 중 사용자 입력 값
+    - 프로필 이미지
+    - 닉네임 및 중복 확인 완료 여부
+    - 성별
+    - 키 / 몸무게
+    - 스타일 선호 정보
+    - 필수 약관 동의 상태
+- 프로필 설정 플로우 전반에서 공유되는 임시 클라이언트 상태
+
+**상태 변경 지점**
+
+- 프로필 설정 페이지(`/profile/setup`) 진입 시
+    - 초기 상태 로드(기본값)
+- 각 입력 컴포넌트 동작 시
+    - `setNickname`, `setGender`, `setBodyInfo` 등 개별 액션 호출
+- 프로필 설정 완료 시
+    - `resetProfileSetup()` 호출 → 모든 상태 초기화
+- 인증 상태 초기화 시
+    - 프로필 설정 상태도 함께 초기화
+
+**설계의도**
+
+- Profile Setup은 서버에 아직 저장되지 않은 데이터
+    - 서버 상태로 관리하지않음
+- 여러 입력 컴포넌트 간 상태 공유 필요
+    - (NicknameInput, GenderSelector, BodyInfoInput 등)
+- 페이지 이탈/리렌더링에도 상태 유지
+- API 실패 시에도 사용자가 입력한 값 보존
+- 추후 **프로필 수정(Edit Profile)** 플로우로 확장 가능
+
+### `profileEditStore`
+
+> `/mypage/profile/edit`는 “서버에 이미 존재하는 프로필”을 수정하는 플로우다.
+> 
+
+**관리대상**
+
+- 프로필 설정과 동일하지만, 초기값을 서버 데이터로부터 hydrate
+- nickname 변경 시 “중복 확인” 다시 요구
+
+**Interface**
+
+```tsx
+interface ProfileEditState {
+  profileImageFile: File | null;
+  profileImagePreviewUrl: string | null;
+  profileImageUrl: string | null; // 기존 이미지 URL
+
+  nickname: string;
+  isNicknameChecked: boolean;
+
+  gender: Gender | null;
+  heightCm: number | null;
+  weightKg: number | null;
+
+  stylePreferences: string[];
+  dirtyFields: Record<string, boolean>;
+
+  hydrateFromMember: (member: any) => void;
+  setField: (key: string, value: any) => void;
+
+  reset: () => void;
+}
+
+```
+
+**설계의도**
+
+- “수정 중 임시 상태”는 서버 캐시와 분리해야 함
+    - 서버 캐시를 직접 수정하면 롤백/취소/실패 처리 어려움
+
+---
+
+### Local state(Component-level State)
+
+> 단일 컴포넌트 내부 UI 표현에만 필요한 상태는 로컬 상태로 관리한다.
+> 
+
+예)
+
+- `ProfileImageUploader`
+    - 파일 업로드 중 로딩 상태
+    - 이미지 미리보기 표시 여부
+- `NicknameInput`
+    - 입력 포커스 상태
+    - 실시간 유효성 경고 메시지 표시 여부
+- `ProfileSubmitButton`
+    - 내부 상태 없음
+
+### Server Cache State (TanStack Query)
+
+**대상 API** 
+
+- `GET /api/members/{id}`
+
+**관리 대상**
+
+- 프로필 설정 완료 이후의 사용자 상태
+    - 사용자 식별자
+    - 계정상태
+    - 프로필 정보
+        - 이메일
+        - 닉네임
+        - 프로필 이미지 URL
+        - 성별
+        - 키 / 몸무게
+
+**설계의도**
+
+- 사용자 정보는 서버를 Single Source of Truth로 유지한다.
+- 프로필 정보는 변경 가능성이 높고, 보안 및 정합성이 중요한 데이터이므로 Zustand 전역 상태에 저장하지 않는다.
+- 프론트엔드는 사용자 ID(memberId)만을 기준으로 항상 서버로부터 최신 사용자 정보를 조회한다.
+- 프로필 설정 완료, 프로필 수정, 알림 설정 변경 등
+    - 사용자 정보에 영향을 주는 모든 이벤트 이후에는 해당 Query를 무효화 하여 재조회한다.
+
+### **Query 설정 예시**
+
+```tsx
+const memberId = authStore.memberId;
+
+useQuery({
+queryKey: ['member', memberId],
+queryFn:() =>fetchMember(memberId),// GET /api/members/{id}
+enabled: authStore.isAuthenticated && !!memberId,
+staleTime:0,// 항상 최신 데이터 기준
+});
+
+```
+
+## **API 연동 (API Integration)**
+<h3><strong>호출할 백엔드 API 목록</strong></h3>
+<p><strong>Auth Domain</strong></p>
+
+Method | Endpoint | 설명 | 호출 시점
+-- | -- | -- | --
+GET | /api/members/{id} | 로그인 사용자 정보 조회 | 로그인 완료 직후 / 앱 진입 시
+POST | /api/auth/tokens | Access Token 재발급 (RTR) | AT 만료 시
+(OAuth Redirect) | 소셜 로그인 제공 경로 | OAuth 인증 수행 | 로그인 바텀시트 버튼 클릭 시
+POST | /api/auth/logout | 로그아웃 처리 | 사용자가 로그아웃 버튼 클릭 시
+
+
+<blockquote>
+<p>OAuth 로그인 경로는 백엔드에서 제공하는 소셜 로그인 엔드 포인트를 사용하며 프론트엔드에서는 직접 토큰을 발급하지 않는다.</p>
+</blockquote>
+
+</br>
+<p><strong>Profile Domain</strong></p>
+
+Method | Endpoint | 설명 | 호출 시점
+-- | -- | -- | --
+POST | /api/members | 프로필 설정 (회원가입 완료) | /profile/setup 최종 제출 시
+GET | /api/members/{id} | 사용자 프로필 정보 조회 | 앱 진입 시 / 프로필 설정·수정 후
+PATCH | /api/members/{id} | 사용자 프로필 수정 | /mypage/profile/edit 저장 시
+DELETE | /api/members/{id} | 회원 탈퇴 | 회원 탈퇴 확인 후
+GET | /api/members/nickname/check | 닉네임 중복 확인 | 프로필 설정/수정 중 중복 확인 버튼 클릭 시
+
+
+### **API 호출 처리 방식**
+
+- Axios 기반 공통 API Client 사용
+- 모든 인증 요청은 Access Token 기반 Bearer 인증
+- Refresh Token은 HttpOnly Cookie로만 전달됨.
+
+**Mutation / Cache 처리 전략**
+
+- `POST /api/members`
+    - Mutation API
+    - 성공 시:
+        - 사용자 상태 변경 발생
+        - 기존 사용자 정보 캐시 무효화 필요
+- `GET /api/members/{id}`
+    - Server Cache APi
+    - Tanstack Query로 관리
+    - 항상 최신 상태 유지
+- `PATCH /api/members/{id}` *(또는 PUT, 백엔드 명세 기준)*
+    - Mutation API
+    - 성공 시:
+        - 사용자 프로필 정보 변경
+        - 기존 사용자 정보 캐시 무효화 후 재조회
+    - 실패 시:
+        - 입력값 유지
+        - 에러 헬퍼텍스트 또는 토스트로 표시
+- `DELETE /api/members`
+    - Mutation API
+    - 성공 시:
+        - 서버 기준 사용자 비활성화 / 탈퇴 처리
+        - 클라이언트 인증 상태 강제 초기화
+        - 모든 사용자 관련 캐시 제거
+- `DELETE /api/auth/tokens`
+    - Mutation API
+    - 성공시:
+       1. 서버 측 Refresh Token 무효화 완료
+       2. 클라이언트 인증 상태 강제 초기화
+       3. 사용자 관련 모든 캐시 제거
+       4. 홈(`/home`)으로 이동
+### 라우팅
+
+- Next.js App Router 기반 File-based Routing
+- 인증 필요 페이지 접근 시
+    - 비로그인 사용자 → 로그인 바텀 시트 노출
+- OAuth 콜백 페이지(/auth/callback)
+    - UI 없이 로직만 수행하는 처리 전용 Route
+
+### 프로필 관련 페이지 접근 제어
+
+- `/profile/setup`
+    - OAuth 인증 완료
+    - 사용자 상태 `PENDING` 인 경우만 접근 가능
+- `/profile/edit`
+    - OAuth 인증 완료
+    - 사용자 상태 `ACTIVE` 인 경우만 접근 가능
+- 로그아웃 또는 회원탈퇴 이후
+    - 모든 보호된 라우트 접근 차단
+    - `/home`으로 이동
+
+<h2><strong>비동기 처리 (Async Handling)</strong></h2>
+<hr>
+<h3><strong>OAuth 로그인 처리</strong></h3>
+<ul>
+<li>방식: 단발성 비동기 요청</li>
+<li>중복 방지: <code>useEffect</code> 내 1회 실행</li>
+<li>재시도: 사용자 재로그인 유도</li>
+</ul>
+<h3>프로필 설정 처리(Profile Setup)</h3>
+<ul>
+<li>방식 : 사용자 입력 기반 Mutation</li>
+<li>중복 방지 : 제출 버튼 Disabled 처리</li>
+<li>재시도 : 닉네임 수정 후 재시도 가능</li>
+</ul>
+<h3><strong>프로필 수정 처리 (Profile Edit)</strong></h3>
+<ul>
+<li>방식: 사용자 입력 기반 Mutation</li>
+<li>변경 가능한 항목:
+<ul>
+<li>프로필 이미지</li>
+<li>닉네임</li>
+<li>성별</li>
+<li>신체 정보</li>
+<li>선호 스타일</li>
+</ul>
+</li>
+<li>중복 방지:
+<ul>
+<li>제출 중 버튼 Disabled</li>
+</ul>
+</li>
+<li>성공 시:
+<ul>
+<li>사용자 정보 Query 무효화 → 최신 정보 반영</li>
+</ul>
+</li>
+<li>실패 시:
+<ul>
+<li>입력값 유지</li>
+<li>에러 메시지 표시</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3><strong>로그아웃 처리</strong></h3>
+<ul>
+<li>방식: 동기적 클라이언트 처리</li>
+<li>처리 목적:
+    <ul>
+      <li>서버 측 Refresh Token 무효화</li>
+      <li>현재 인증 세션 종료</li>
+    </ul>
+  </li>
+<li>중복 방지:
+    <ul>
+      <li>로그아웃 요청 중 버튼 Disabled 처리</li>
+    </ul>
+  </li>
+  <li>성공 시 처리:
+    <ul>
+      <li>인증 상태 초기화 (<code>authStore.clearAuth()</code>)</li>
+      <li>사용자 관련 서버 캐시 제거</li>
+      <li>홈(<code>/home</code>)으로 이동</li>
+    </ul>
+  </li>
+  <li>실패 시 처리:
+    <ul>
+      <li>클라이언트 인증 상태는 강제로 초기화</li>
+    </ul>
+  </li>
+</ul>
+<hr>
+<h3><strong>회원탈퇴 처리 (Withdraw)</strong></h3>
+<ul>
+<li>방식: Mutation 기반 비동기 요청</li>
+<li>중복 방지:
+<ul>
+<li>확인 모달 + 버튼 Disabled</li>
+</ul>
+</li>
+<li>성공 시:
+<ul>
+<li>인증 상태 초기화</li>
+<li>모든 사용자 데이터 제거</li>
+</ul>
+</li>
+<li>실패 시:
+<ul>
+<li>사용자 상태 유지</li>
+<li>에러 토스트 메시지 표시</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3><strong>예외 처리 시나리오</strong></h3>
+
+상황 | 처리 방식
+-- | --
+OAuth 인증 취소 | /home 이동 + 로그인 바텀시트 노출
+인증 코드 없음 | 인증 상태 초기화
+토큰 교환 실패 | 인증 상태 초기화
+사용자 정보 조회 실패 | 인증 상태 초기화
+프로필 설정 실패 | 에러 메시지 표시 + 입력값 유지
+프로필 수정 실패 | 입력값 유지 + 에러 표시
+로그아웃 중 오류 | 클라이언트 상태 우선 초기화
+Access Token 누락 | 클라이언트 상태 초기화 후 홈 이동
+Access Token 만료 | 클라이언트 상태 초기화 후 홈 이동
+회원탈퇴 실패 | 인증 유지 + 에러 메시지 표시
+
+---
+## **용어 정의 (Glossary)**
+
+- **OAuth 2.0:** 제3자 인증을 위한 표준 인증 프로토콜
+- **Access Token:** API 인증에 사용되는 토큰
+- **Refresh Token (RT)**: AT 재발급을 위한 토큰 (HttpOnly Cookie)
+- **Authorization Code Flow:** OAuth 인증 방식 중 하나
+- **PENDING**: OAuth 인증은 완료되었으나 프로필 설정이 완료되지 않은 상태
+- **ACTIVE**: 프로필 설정이 완료되어 서비스 이용이 가능한 상태
+- **유틸리티 클래스 기반 스타일링** : 하나의 속성만 담당하는 아주 작은 단위의 클래스들을 조합하여 스타일을 완성하는 방식
+- **프리필(pre-fill)** : 입력창에 값을 미리 채워두는 기능
