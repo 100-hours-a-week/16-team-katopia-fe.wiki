@@ -689,3 +689,110 @@ interface SearchEmptyStateProps {
         - **Enabled 조건**: 쿼리 길이가 2자 미만이거나 100자 초과 시 API 호출 차단.
         - **Placeholder Data**: 탭 전환 시 UI가 비어 보이지 않도록 이전 데이터를 유지하며 자연스러운 로딩 연결.
         - **Abort Controller**: 입력 변경 시 이전 요청을 즉시 취소하여 응답 순서 뒤섞임 방지.
+
+---
+## API 연동 (API Integration)
+> Search 도메인은 단일 검색 엔드포인트(/api/search)를 사용하며 query parameter 조합을 통해 검색 유형을 분기한다.
+<p><strong>호출할 백엔드 API 목록</strong></p>
+
+Method | Endpoint | 설명 | Query Params | 호출 시점
+-- | -- | -- | -- | --
+GET | /api/search | 계정 검색 | nickname, size, after, height?, weight?, gender? | 계정 탭 + 입력 디바운스 후
+GET | /api/search | 게시글 검색 | content, size, after, height?, weight?, gender? | 게시글 탭 + # 없는 입력
+GET | /api/search | 해시태그 검색 | tag, size, after, height?, weight?, gender? | 게시글 탭 + # 포함 입력
+GET | /api/search | 검색 전 탐색 (사이즈 필터만) | size, after, height, weight, gender | 검색어 없이 사이즈 필터 ON 시
+
+
+<p><strong>API 호출 처리</strong></p>
+<ul>
+<li><strong>Axios &amp; TanStack Query 활용</strong> : 프로젝트 컨벤션에 따라 axios로 통신하며, 중복 호출 방지 및 자동 재요청을 처리한다.</li>
+<li><strong>검색 최적화</strong>
+<ul>
+<li>사용자의 타이핑마다 요청을 보내지 않도록 Debounce를 적용한다.</li>
+</ul>
+</li>
+<li><strong><code>GET /api/search?nickname</code> : 계정 검색</strong>
+<ul>
+<li>호출 시점
+<ul>
+<li>'계정' 탭 활성화 상태에서 검색어 입력 후 300ms 디바운스 완료 시</li>
+</ul>
+</li>
+<li>처리 방식 및 캐시 반영
+<ul>
+<li>
+<p><code>useInfiniteQuery</code></p>
+<ul>
+<li>
+<p>queryKey 예시:</p>
+<pre><code class="language-tsx">['search','account', nickname, size, height, weight, gender
+</code></pre>
+</li>
+</ul>
+</li>
+<li>
+<p>응답의 <code>nextCursor</code>를 <code>after</code> 파라미터로 넘겨 무한 스크롤 구현.</p>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong><code>GET /api/search?content</code> : 게시글 검색</strong>
+<ul>
+<li>호출 시점
+<ul>
+<li>게시글/해시태그 탭에서 '#'이 포함되지 않은 검색어 입력 후 디바운스 완료 시</li>
+</ul>
+</li>
+<li>처리 방식 및 캐시 반영
+<ul>
+<li><code>['search', 'post', query, sizeFilter]</code> 키로 호출.</li>
+<li>사이즈 필터가 변경되면 <code>invalidateQueries</code>를 통해 목록을 새로고침함.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong><code>GET /api/search?tag</code> : 해시태그 검색</strong>
+<ul>
+<li>호출 시점
+<ul>
+<li>게시글/해시태그 탭에서 '#'이 포함된 검색어 입력 후 디바운스 완료 시</li>
+</ul>
+</li>
+<li>처리 방식 및 캐시 반영
+<ul>
+<li><code>['search', 'tag', query]</code> 키로 호출.</li>
+<li>입력값이 바뀔 때마다 <code>staleTime: 0</code>을 적용하여 실시간 검색 결과 반영.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong><code>GET /api/search?size?after?height?weight?gender</code>  : 사이즈 필터 탐색</strong>
+<ul>
+<li>호출 시점
+<ul>
+<li><code>/search</code> 진입 후</li>
+<li>검색어 입력 전</li>
+<li>사이즈 필터 ON 상태</li>
+</ul>
+</li>
+<li>처리 방식 및 캐시 반영
+<ul>
+<li>사용자가 검색어를 입력하기 시작하면 해당 쿼리는 멈추고 게시글/계정 검색으로 전환.</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+## 용어 정의 (Glossary)
+
+- **Cursor Pagination**: 페이지 번호 대신 커서(`after`)로 다음 데이터를 요청하는 방식
+- **nextCursor**: 다음 페이지를 요청하기 위한 커서 값 (없으면 더 이상 데이터 없음)
+- **Infinite Scroll**: 스크롤 하단 도달 시 다음 페이지를 자동 로딩하는 UX
+- **Debounce**: 입력이 멈춘 뒤 일정 시간 후에만 이벤트를 실행하는 기법(검색 API 과호출 방지)
+- **Account Search**: nickname 기반 계정 검색, 결과는 프로필 리스트 형태
+- **Post Search**: content 기반 게시글 검색, 결과는 게시물 그리드 형태
+- **Tag Search**: `#` 기반 태그 검색, 결과는 게시물 그리드 형태
+- **Race Condition** : 이전 요청이 늦게 도착해 최신 결과를 덮어쓰는 비동기 충돌 상황
+- **Request Lock** : 이미 요청 중일 때 동일 요청을 막아 중복 호출을 방지하는 제어 방식
