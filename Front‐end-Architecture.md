@@ -20,7 +20,7 @@
 
 ### 3️⃣ [Phase 3] 도메인 테크 스펙 (Tech Spec) [현재 진행중]
 * **[공통 도메인 테크스펙 문서](./Step-3-공통-도메인-테크-스펙-System-Core.md)**
-* **[Auth+Profile 도메인 테크스펙 문서](./Step-3-Auth-Profile-도메인-테크-스펙-Authentication-Authorization.md)**
+* **[Auth+Profile 도메인 테크스펙 문서](https://github.com/100-hours-a-week/16-team-katopia-fe/wiki/Step-3-Auth-Profile-%EB%8F%84%EB%A9%94%EC%9D%B8-%ED%85%8C%ED%81%AC-%EC%8A%A4%ED%8E%99(Authentication-&-Authorization))**
 * **핵심 내용:** 도메인 단위의 컴포넌트 구조, 서버/클라이언트 상태 관리 전략, API 연동 시점 및 비동기 예외 처리 정의
 
 ---
