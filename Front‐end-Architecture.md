@@ -19,7 +19,7 @@
 * **핵심 내용:** 비즈니스 로직의 시각화, 예외 상황(Exception Handling)을 포함한 사용자 경험 설계 및 데이터 흐름 파악
 
 ### 3️⃣ [Phase 3] 도메인 테크 스펙 (Tech Spec) [현재 진행중]
-* **[공통 도메인 테크스펙 문서](./Step-3-Domain-Tech-Spec-Overview)**
+* **[공통 도메인 테크스펙 문서](./Step-3.-공통-도메인-테크-스펙(System-Core))**
 * **[Auth+Profile 도메인 테크스펙 문서](./Step-3-Domain-Tech-Spec-Overview)**
 * **핵심 내용:** 도메인 단위의 컴포넌트 구조, 서버/클라이언트 상태 관리 전략, API 연동 시점 및 비동기 예외 처리 정의
 
