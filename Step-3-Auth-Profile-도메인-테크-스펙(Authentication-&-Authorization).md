@@ -509,53 +509,85 @@
 ---
 ## **API 연동 (API Integration)**
 
-- **호출할 백엔드 API 목록:** (백엔드 Tech Spec 참조)
-    - `GET /cart`: 장바구니 정보 조회
-    - `POST /cart/items`: 장바구니 상품 추가/수정/삭제
-    - `GET /users/me/addresses`: 내 배송지 목록 조회
-    - `POST /users/me/addresses`: 새 배송지 추가
-    - `GET /coupons/available`: 사용 가능 쿠폰 목록 조회
-    - `GET /payments/options`: 결제 가능 수단 조회
-    - `POST /orders`: 주문 생성 요청 (장바구니 정보, 배송지, 할인, 결제수단 등 전달)
-    - `GET /orders/{orderId}`: 주문 상세 정보 조회 (주문 완료/내역 페이지)
-    - `POST /payments/webhook/callback`: (백엔드 처리) 프론트에서는 직접 호출하지 않음. 결과는 상태 업데이트나 페이지 리다이렉션 등으로 반영.
-- **API 호출 처리:**
-    - `fetch` API 또는 `axios` 사용 (프로젝트 컨벤션).
-    - API 요청/응답 상태에 따른 로딩 인디케이터(Spinner, Skeleton UI) 표시.
-    - API 오류 발생 시 사용자에게 친화적인 메시지 표시 및 로깅.
-    - SWR/React Query를 활용하여 중복 호출 방지, 캐시 관리, 자동 재요청 등 처리.
-    - 각 API 요청마다 **어떤 시점**(장바구니 페이지 진입 시, 폼 작성 단계에서, 최종 주문 버튼 클릭 시 등)에서 호출하는지 작성해주세요
-    - 응답받은 데이터를 상태나 캐시에 어떻게 반영하는지(예: `SWR`의 `mutate` 사용, `React Query`의 `invalidateQueries` 사용 등)
-        - ex> GET /users/me/addresses는 /checkout 페이지 진입 시 SWR/RQ를 통해 호출하며, 받아온 주소 목록은 AddressForm 컴포넌트에 전달된다. 새 주소 추가(POST /users/me/addresses) 성공 시, SWR/RQ의 mutate 함수를 호출하여 주소 목록 캐시를 갱신한다.
+**호출할 백엔드 API 목록**
 
-## **라우팅 (Routing)**
+- **Auth Domain**
+    - `GET /api/members/{id}` : 로그인 사용자 정보 조회
+    - `POST /api/auth/tokens` : Access Token 재발급
+    - `(OAuth Redirect) 소셜 로그인 제공 경로` : OAuth 인증 수행
+    - `POST /api/auth/logout`  : 로그아웃
+- **Profile Domain**
+    - `POST /api/members` : 프로필 설정
+    - `PATCH /api/members/{id}` : 사용자 프로필 수정
+    - `DELETE /api/members/{id}` : 회원 탈퇴
+    - `GET /api/members/nickname/check` : 닉네임 중복확인
 
-- Next.js의 File-based Routing 사용.
-- 주문서 작성 페이지(`/checkout`) 내 단계 이동은 Client-side Navigation 활용
-- 주문 완료 후 `/checkout/complete/{orderId}`로 이동.
-- 인가(Authorization) 필요한 페이지 접근 제어 (e.g., 비로그인 시 로그인 페이지로 리다이렉트).
+**API 호출 처리 방식**
 
-## **폼 처리 및 유효성 검증 (Forms & Validation)**
+- `GET /api/members/{id}`
+    - 호출 시점 : 앱 초기 진입 시 또는 로그인 성공 직후 사용자 정보를 확인할 때
+    - 상태 및 캐시 반영 : `useQuery` 로 관리하며 받아온 데이터는 `authStore` 의 `user` 정보를 업데이트 하는 데 사용된다.
+- `POST /api/auth/tokens`
+    - 호출 시점 : Axios 인터셉터에서 401 에러 감지 시 또는 토큰 만료 전 자동 갱신 시
+    - 상태 및 캐시 반영 : 새롭게 발급된 Access Token을 `authStore`의 메모리 상태에 저장하여 이후 요청의 Bearer 헤더에 반영한다.
+- `POST /api/auth/logout`
+    - 호출 시점 : 프로필 페이지의 '로그아웃' 버튼 클릭 시
+    - 상태 및 캐시 반영 : 성공 시 `authStore.clearAuth()`를 호출하여 클라이언트 세션을 종료하고, `queryClient.clear()`로 모든 사용자 캐시를 즉시 제거한다.
+- `POST /api/members`
+    - 호출 시점 : `/profile/setup` 페이지에서 모든 정보 입력 후 '완료' 버튼 클릭 시
+    - 상태 및 캐시 반영 : 성공 시 `invalidateQueries(['member', id])`를 수행하여 최신 프로필 정보를 가져오고, `profileSetupStore`를 초기화한다.
+- `PATCH /api/members/{id}`
+    - 호출 시점 : 프로필 수정 페이지에서 정보 변경 후 '저장' 버튼 클릭 시
+    - 상태 및 캐시 반영 : `useMutation` 성공 시 `invalidateQueries(['member', id])`를 호출하여 캐시를 동기화하고, 변경된 정보를 전역 사용자 상태에 반영한다.
+- `DELETE /api/members/{id}`
+    - 호출 시점 : 회원 탈퇴 확인 모달에서 '탈퇴하기' 버튼을 최종 클릭할 때
+    - 상태 및 캐시 반영 : 성공 시 로그아웃과 동일하게 모든 인증 상태와 캐시를 제거한 뒤, 메인 화면 또는 안내 페이지로 리다이렉트한다.
+- `GET /api/members/nickname/check`
+    - 호출 시점 : 닉네임 입력 필드 옆 '중복 확인' 버튼 클릭 시
+    - 상태 및 캐시 반영 : 응답 결과(사용 가능 여부)를 `profileSetupStore` 또는 로컬 상태의 `isNicknameChecked` 값에 반영하여 폼 제출 활성화 여부를 결정한다.
+- **로딩 인디케이터**
+    - 최소 프로필 로딩 시에는 Skeleton UI를 노출하여 레이아웃 무너짐을 방지한다.
+    - 수정/탈퇴/중복 확인 등 버튼 액션 시에는 버튼 내 Spinner를 노출하고 중복 클릭을 차단한다.
+- **에러 핸들링**
+    - API 오류 발생 시 사용자가 이해하기 쉬운 메시지로 매핑하여 Toast 또는 필드 하단 헬퍼 텍스트로 안내한다.
+    - 401 에러 시에는 토큰 재발급 로직을 수행하고, 실패 시 로그인 바텀시트를 노출하는 전역 정책을 적용한다.
+---
 
-- React Hook Form 사용하여 폼 상태 관리 및 유효성 검증 로직 구현.
-    - 각 페이지(예: `CheckoutPage`)에서 폼을 정의할 때는 `useForm()` 훅을 최상단에서 사용.
-    - 복잡한 폼(주소 입력, 결제 정보 입력) 등은 **별도 컴포넌트**(`AddressForm`, `PaymentForm`)로 분리하여 `useFormContext()` 또는 `Controller`를 활용.
-- 유효성 검증 로직
-    - **클라이언트 측**:
-        - React Hook Form의 `register`에 `required`, `pattern` 등 기본 옵션 사용.
-        - [[Yup](https://github.com/jquense/yup)](https://github.com/jquense/yup) 또는 [[Zod](https://github.com/colinhacks/zod)](https://github.com/colinhacks/zod) 같은 **스키마 검증 라이브러리**를 연동해 `resolver` 형태로 적용.
-            - ex> 전화번호 형식, 우편번호 형식, 최대 글자 수 등
-        - 제출 시(`handleSubmit`) 폼 전역의 모든 필드에 대한 **동시 검증**이 이뤄짐.
-    - **서버 측**(백엔드)에서도 별도 검증 로직 존재:
-        - 서버로 전송한 데이터가 유효하지 않을 경우(예: 허용되지 않은 포맷, 중복된 쿠폰 등), API 에러(4xx)로 응답.
-        - **프론트엔드 처리**: 이 에러를 받아서 폼 필드 혹은 전역 알림으로 노출 (예: “이미 사용된 쿠폰입니다.”).
-- 실시간 유효성 검증 (입력 중 또는 focus out 시) 및 제출 시 최종 검증.
-    - 사용 시점: `blur` 시점 또는 `onChange` 시점 등 프로젝트 요구사항에 맞춰 조정.
-    - ex> “주소 필드가 비었을 때는 ‘주소를 입력해 주세요’라는 경고를 실시간 표시.”
-- 백엔드 API 명세에 따른 필드별 유효성 규칙(필수 여부, 형식, 길이 등) 적용.
-- 오류 발생 시 해당 입력 필드 하단에 명확한 오류 메시지 표시 (디자인 가이드 준수).-
+## 라우팅
+
+- **Next.js App Router (File-based Routing) 사용**: 모든 인증 및 프로필 관련 경로는 App Router 구조를 따르며, 폴더 기반 라우팅을 통해 경로를 정의한다.
+- **온보딩 및 단계별 이동**: 프로필 설정(`/profile/setup`) 등 여러 단계로 구성된 온보딩 과정 내 이동은 **Client-side Navigation**을 활용하여 사용자 입력 상태를 유지하며 자연스럽게 전환한다.
+- **보호된 경로 접근 제어 (Authorization Guard)**:
+    - **Middleware/Layout 활용**: `/profile/setup`, `/mypage/profile/edit`, `/vote` 등 인가가 필요한 페이지는 서버 사이드 미들웨어 또는 레이아웃 단계에서 인증 상태를 확인한다.
+    - **리다이렉트 정책**: 비로그인 사용자가 보호된 페이지에 접근할 경우 즉시 `/login` 페이지로 리다이렉트하며, 로그인 성공 후 원래 목적지로 돌아올 수 있도록 `callbackUrl`을 관리한다.
+- **공통 네비게이션 바 연동**: 하단 탭 바(Home, Search, +, Vote, Profile)를 통해 페이지 간 이동을 제어하며, 현재 경로에 맞는 활성 상태(Active State)를 시각적으로 표시한다.
 
 ---
+
+## 폼 처리 및 유효성 검증 (Forms & Validation)
+
+**표준 폼 관리 (React Hook Form)**
+
+- 프로필 설정 및 수정 폼의 상태 관리와 유효성 검증을 위해 `React Hook Form`을 표준으로 채택한다.
+- `ProfileSetupPage`와 같은 각 페이지 최상단에서 `useForm()`을 선언하여 전체 폼 상태를 제어한다.
+- **컴포넌트 분리**: `NicknameInput`, `BodyInfoForm` 등 복잡한 입력 영역은 별도 컴포넌트로 분리하고 `useFormContext()` 또는 `Controller`를 활용하여 결합도를 낮춘다.
+
+**유효성 검증 로직 (Zod Schema)**
+
+- **클라이언트 측**: `Zod`를 사용하여 닉네임 형식, 키/몸무게 숫자 범위, 필수 약관 동의 여부 등을 스키마 형태로 정의하고 `resolver`를 통해 적용한다.
+- **제출 시 검증**: `handleSubmit` 호출 시 폼 전체 필드에 대해 동시 검증을 수행하며, 유효하지 않은 필드가 있을 경우 첫 번째 에러 위치로 포커스를 이동시킨다.
+
+**서버 에러 매핑 및 처리**
+
+- **백엔드 검증 연동**: 서버로 전송된 데이터가 유효하지 않을 경우(예: 이미 사용 중인 닉네임, 유효하지 않은 토큰 등) 응답받은 API 에러(4xx)를 처리한다.
+- **프론트엔드 반영**: 서버 에러를 `setError` 메서드를 통해 특정 폼 필드 에러로 매핑하여 "이미 사용 중인 닉네임입니다"와 같은 메시지를 노출하거나 전역 토스트 알림으로 표시한다.
+
+**실시간 유효성 검증**:
+
+- **사용 시점**: 사용자 경험을 위해 `onBlur` 또는 `onChange` 시점에 실시간 검증을 수행한다.
+
+---
+
 ## **용어 정의 (Glossary)**
 
 - **OAuth 2.0:** 제3자 인증을 위한 표준 인증 프로토콜
