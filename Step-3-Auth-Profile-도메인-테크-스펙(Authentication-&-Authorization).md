@@ -51,7 +51,11 @@
 - **데이터 페칭 (Data Fetching)**: **Tanstack Query v5** - 서버 데이터를 SSOT(Single Source of Truth)로 취급하며, 인증이 유효한 경우에만 사용자 정보를 캐싱하고 관리한다.
 - **인증 방식**: **OAuth 2.0 (Authorization Code Flow)** - 프론트엔드는 Access Token 사용 및 인증 상태 제어에 집중하며, 토큰 재발급 로직은 백엔드와 연동한다.
 - **SSR/CSR/ISR/SSG 적용 범위**
-    -
+   - `/home`(로그인 바텀시트) : CSR → 로그인 유도 바텀시트 제어는 CSR에서 수행
+   - `/auth/callback` : CSR → 사용자 인터랙션 없이 OAuth 토큰 교환 및 전역 상태(`authStore`) 초기화 로직이 중심이 되는 페이지이므로 CSR 기반으로 처리
+   - `/profile/setup` : CSR → OAuth 인증 성공 후 진입하는 온보딩 페이지로, 여러 단계의 폼 입력과 클라이언트 측 상태 누적이 중요하므로 CSR 기반으로 설계
+   - `/mypage/profile` : CSR → 개인화된 데이터의 정합성이 중요하므로 `authStore`의 인증 상태를 확인한 후 데이터를 호출하는 CSR 방식이 적합
+   - `/mypage/profile/edit` : CSR → 실시간 유효성 검증과 `dirtyFields` 체크 등 동적인 상호작용이 많아 CSR 위주로 동작
 
 ## 주요 페이지 / 컴포넌트 구조
 ### 페이지(Pages)
