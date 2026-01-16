@@ -197,21 +197,21 @@
         - 네트워크/인증 오류 등 공통 에러 메시지 표준 제공
     - **props & Interface**
     
-    ```tsx
-    type ToastVariant = 'success' | 'error' | 'info';
+       ```tsx
+       type ToastVariant = 'success' | 'error' | 'info';
     
-    interface ToastPayload {
-      title?: string;
-      message: string;
-      variant: ToastVariant;
-      durationMs?: number;
-    }
+       interface ToastPayload {
+         title?: string;
+         message: string;
+         variant: ToastVariant;
+         durationMs?: number;
+       }
     
-    interface ToastContextValue {
-      push: (payload: ToastPayload) => void;
-      clear: () => void;
-    }
-    ```
+       interface ToastContextValue {
+         push: (payload: ToastPayload) => void;
+         clear: () => void;
+       }
+       ```
     
     - **사용 예시 (Usage)**
         
@@ -267,6 +267,8 @@
         - 치명적 오류가 발생한 경우 → `/error` 라우팅 또는 `ErrorView` 노출
 
 ---
+
+## 상태 관리 전략 (State Management Strategy)
 - **Global UI & System State (Zustand)**
     
     앱 전역에서 공유되어야 하는 비-서버 데이터를 관리한다.
@@ -320,7 +322,7 @@
         2. **Mutation**: 좋아요/수정 액션 발생 → `Optimistic Update`로 UI 우선 반영 → 서버 성공 시 `invalidateQueries`로 최신 데이터 동기화.
         3. **Error**: 401(인증 만료) 발생 시 `authStore`의 `clearAuth` 호출 및 로그인 바텀시트 팝업.
 
----
+
 
 - **Local State (React `useState` / `useReducer`)**
     
@@ -330,6 +332,39 @@
     - **전략**:
         - Zustand나 Query로 올리지 않고 컴포넌트 생명주기에 맞춥니다.
         - **Props Drilling 방지**: 로컬 상태가 3단계 이상 하위로 전달될 경우에만 `Context API` 또는 `Local Zustand Store` 사용을 검토합니다.
+
+---
+
+## 라우팅(Routing)
+
+- **Next.js App Router 기반 표준 구조:**
+    - 모든 도메인은 App Router의 File-based Routing 규칙을 준수하여 URL 구조와 파일 구조를 일치시킨다.
+    - **공통 레이아웃 활용** : `RootLayout`에서 전역 Provider와 전역 UI를 관리하여 페이지 전환 시에도 공통 요소가 유지되도록 한다.
+- **접근 제어 및 미들웨어(Authorization Guards)**
+    - **Next.js Middleware** : 서버 사이드에서 세션 쿠키를 검증하여 인가가 필요한 페이지에 비로그인 사용자가 접근할 경우, 즉시 로그인 페이지로 리다이렉트하거나 메인으로 튕겨내는 전역 가이드 로직을 수행한다.
+    - **Client-side Guard**: 클라이언트 네비게이션 중 인증이 필요한 액션 발생 시, `authStore` 상태를 확인하여 전역 로그인 유도 바텀시트를 호출하는 표준 프로세스를 제공한다.
+- **공통 네비게이션 및 레이아웃 구조**
+    - **Persistent Bottom Navigation**: 이미지에서 확인된 5개의 메뉴는 RootLayout 하위에 상주하며, 페이지 전환 시에도 초기화되지 않고 유지된다.
+    - **Active State 관리** : 현재 URL 경로와 네비게이션 아이템을 매핑하여 활성 탭에 시각적 강조를 적용하는 로직을 공통화한다.
+
+---
+
+## 폼 처리 및 유효성 검증(Forms & Validation)
+
+- **폼 관리 표준 (React Hook Form)**
+    - **최상단 정의 원칙**: 각 페이지 컴포넌트 최상단에서 `useForm`을 선언하고, 복잡한 폼은 `FormProvider`를 통해 하위 컴포넌트에 상태를 전파한다.
+    - **입력 보존(Preservation)**: 작성 플로우(예: 게시글 작성) 중 실수로 네비게이션 바를 눌러 이탈하려는 경우, `isDirty` 상태를 체크하여 **작성 취소 확인 모달**을 띄우는 이탈 방지 로직을 공통화한다.
+- **유효성 검증 표준 (Zod)**
+    - **Schema-based Validation**: 모든 폼은 `Zod` 스키마를 통해 정의됩니다. 이는 클라이언트 측 유효성 검사뿐만 아니라 API 응답 데이터 검증(Runtime Validation)에도 동일하게 사용된다.
+    - **공통 규칙 제공**:
+        - **공통 필드**: 닉네임 규칙, 내용 글자 수 제한, 이미지 파일 확장자 제한 등은 `common/schemas`에 정의하여 도메인 간 일관성을 유지한다.
+        - **검증 시점**: 사용자 피드백의 즉각성을 위해 `mode: 'onChange'` 또는 `onBlur`를 기본값으로 설정한다.
+- **에러 처리 및 피드백 UX**
+    - **인라인 에러 메시지** : 각 입력 필드 하단에 유효성 검사 실패 메시지를 일관된 스타일로 노출한다.
+    - **서버 에러 연동**
+        - API 호출 결과가 400일 경우, 백엔드에서 내려주는 에러 코드를 `React Hook Form`의 `setError`와 매핑하여 특정 필드에 에러를 표시한다.
+    - **제출 중 상태 제어**: `isSubmitting` 상태 동안 네비게이션 바를 포함한 모든 액션 버튼을 비활성화(Disabled) 처리하여 데이터 중복 제출을 원천 차단한다.
+
 
 ---
 
