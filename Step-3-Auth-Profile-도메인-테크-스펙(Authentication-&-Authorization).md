@@ -507,201 +507,53 @@
 
 
 ---
-
 ## **API 연동 (API Integration)**
-<h3><strong>호출할 백엔드 API 목록</strong></h3>
-<p><strong>Auth Domain</strong></p>
 
-Method | Endpoint | 설명 | 호출 시점
--- | -- | -- | --
-GET | /api/members/{id} | 로그인 사용자 정보 조회 | 로그인 완료 직후 / 앱 진입 시
-POST | /api/auth/tokens | Access Token 재발급 (RTR) | AT 만료 시
-(OAuth Redirect) | 소셜 로그인 제공 경로 | OAuth 인증 수행 | 로그인 바텀시트 버튼 클릭 시
-POST | /api/auth/logout | 로그아웃 처리 | 사용자가 로그아웃 버튼 클릭 시
+- **호출할 백엔드 API 목록:** (백엔드 Tech Spec 참조)
+    - `GET /cart`: 장바구니 정보 조회
+    - `POST /cart/items`: 장바구니 상품 추가/수정/삭제
+    - `GET /users/me/addresses`: 내 배송지 목록 조회
+    - `POST /users/me/addresses`: 새 배송지 추가
+    - `GET /coupons/available`: 사용 가능 쿠폰 목록 조회
+    - `GET /payments/options`: 결제 가능 수단 조회
+    - `POST /orders`: 주문 생성 요청 (장바구니 정보, 배송지, 할인, 결제수단 등 전달)
+    - `GET /orders/{orderId}`: 주문 상세 정보 조회 (주문 완료/내역 페이지)
+    - `POST /payments/webhook/callback`: (백엔드 처리) 프론트에서는 직접 호출하지 않음. 결과는 상태 업데이트나 페이지 리다이렉션 등으로 반영.
+- **API 호출 처리:**
+    - `fetch` API 또는 `axios` 사용 (프로젝트 컨벤션).
+    - API 요청/응답 상태에 따른 로딩 인디케이터(Spinner, Skeleton UI) 표시.
+    - API 오류 발생 시 사용자에게 친화적인 메시지 표시 및 로깅.
+    - SWR/React Query를 활용하여 중복 호출 방지, 캐시 관리, 자동 재요청 등 처리.
+    - 각 API 요청마다 **어떤 시점**(장바구니 페이지 진입 시, 폼 작성 단계에서, 최종 주문 버튼 클릭 시 등)에서 호출하는지 작성해주세요
+    - 응답받은 데이터를 상태나 캐시에 어떻게 반영하는지(예: `SWR`의 `mutate` 사용, `React Query`의 `invalidateQueries` 사용 등)
+        - ex> GET /users/me/addresses는 /checkout 페이지 진입 시 SWR/RQ를 통해 호출하며, 받아온 주소 목록은 AddressForm 컴포넌트에 전달된다. 새 주소 추가(POST /users/me/addresses) 성공 시, SWR/RQ의 mutate 함수를 호출하여 주소 목록 캐시를 갱신한다.
 
+## **라우팅 (Routing)**
 
-<blockquote>
-<p>OAuth 로그인 경로는 백엔드에서 제공하는 소셜 로그인 엔드 포인트를 사용하며 프론트엔드에서는 직접 토큰을 발급하지 않는다.</p>
-</blockquote>
+- Next.js의 File-based Routing 사용.
+- 주문서 작성 페이지(`/checkout`) 내 단계 이동은 Client-side Navigation 활용
+- 주문 완료 후 `/checkout/complete/{orderId}`로 이동.
+- 인가(Authorization) 필요한 페이지 접근 제어 (e.g., 비로그인 시 로그인 페이지로 리다이렉트).
 
-</br>
-<p><strong>Profile Domain</strong></p>
+## **폼 처리 및 유효성 검증 (Forms & Validation)**
 
-Method | Endpoint | 설명 | 호출 시점
--- | -- | -- | --
-POST | /api/members | 프로필 설정 (회원가입 완료) | /profile/setup 최종 제출 시
-GET | /api/members/{id} | 사용자 프로필 정보 조회 | 앱 진입 시 / 프로필 설정·수정 후
-PATCH | /api/members/{id} | 사용자 프로필 수정 | /mypage/profile/edit 저장 시
-DELETE | /api/members/{id} | 회원 탈퇴 | 회원 탈퇴 확인 후
-GET | /api/members/nickname/check | 닉네임 중복 확인 | 프로필 설정/수정 중 중복 확인 버튼 클릭 시
-
-
-### **API 호출 처리 방식**
-
-- Axios 기반 공통 API Client 사용
-- 모든 인증 요청은 Access Token 기반 Bearer 인증
-- Refresh Token은 HttpOnly Cookie로만 전달됨.
-
-**Mutation / Cache 처리 전략**
-
-- `POST /api/members`
-    - Mutation API
-    - 성공 시:
-        - 사용자 상태 변경 발생
-        - 기존 사용자 정보 캐시 무효화 필요
-- `GET /api/members/{id}`
-    - Server Cache APi
-    - Tanstack Query로 관리
-    - 항상 최신 상태 유지
-- `PATCH /api/members/{id}` *(또는 PUT, 백엔드 명세 기준)*
-    - Mutation API
-    - 성공 시:
-        - 사용자 프로필 정보 변경
-        - 기존 사용자 정보 캐시 무효화 후 재조회
-    - 실패 시:
-        - 입력값 유지
-        - 에러 헬퍼텍스트 또는 토스트로 표시
-- `DELETE /api/members`
-    - Mutation API
-    - 성공 시:
-        - 서버 기준 사용자 비활성화 / 탈퇴 처리
-        - 클라이언트 인증 상태 강제 초기화
-        - 모든 사용자 관련 캐시 제거
-- `DELETE /api/auth/tokens`
-    - Mutation API
-    - 성공시:
-       1. 서버 측 Refresh Token 무효화 완료
-       2. 클라이언트 인증 상태 강제 초기화
-       3. 사용자 관련 모든 캐시 제거
-       4. 홈(`/home`)으로 이동
-### 라우팅
-
-- Next.js App Router 기반 File-based Routing
-- 인증 필요 페이지 접근 시
-    - 비로그인 사용자 → 로그인 바텀 시트 노출
-- OAuth 콜백 페이지(/auth/callback)
-    - UI 없이 로직만 수행하는 처리 전용 Route
-
-### 프로필 관련 페이지 접근 제어
-
-- `/profile/setup`
-    - OAuth 인증 완료
-    - 사용자 상태 `PENDING` 인 경우만 접근 가능
-- `/profile/edit`
-    - OAuth 인증 완료
-    - 사용자 상태 `ACTIVE` 인 경우만 접근 가능
-- 로그아웃 또는 회원탈퇴 이후
-    - 모든 보호된 라우트 접근 차단
-    - `/home`으로 이동
-
-<h2><strong>비동기 처리 (Async Handling)</strong></h2>
-<hr>
-<h3><strong>OAuth 로그인 처리</strong></h3>
-<ul>
-<li>방식: 단발성 비동기 요청</li>
-<li>중복 방지: <code>useEffect</code> 내 1회 실행</li>
-<li>재시도: 사용자 재로그인 유도</li>
-</ul>
-<h3>프로필 설정 처리(Profile Setup)</h3>
-<ul>
-<li>방식 : 사용자 입력 기반 Mutation</li>
-<li>중복 방지 : 제출 버튼 Disabled 처리</li>
-<li>재시도 : 닉네임 수정 후 재시도 가능</li>
-</ul>
-<h3><strong>프로필 수정 처리 (Profile Edit)</strong></h3>
-<ul>
-<li>방식: 사용자 입력 기반 Mutation</li>
-<li>변경 가능한 항목:
-<ul>
-<li>프로필 이미지</li>
-<li>닉네임</li>
-<li>성별</li>
-<li>신체 정보</li>
-<li>선호 스타일</li>
-</ul>
-</li>
-<li>중복 방지:
-<ul>
-<li>제출 중 버튼 Disabled</li>
-</ul>
-</li>
-<li>성공 시:
-<ul>
-<li>사용자 정보 Query 무효화 → 최신 정보 반영</li>
-</ul>
-</li>
-<li>실패 시:
-<ul>
-<li>입력값 유지</li>
-<li>에러 메시지 표시</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h3><strong>로그아웃 처리</strong></h3>
-<ul>
-<li>방식: 동기적 클라이언트 처리</li>
-<li>처리 목적:
-    <ul>
-      <li>서버 측 Refresh Token 무효화</li>
-      <li>현재 인증 세션 종료</li>
-    </ul>
-  </li>
-<li>중복 방지:
-    <ul>
-      <li>로그아웃 요청 중 버튼 Disabled 처리</li>
-    </ul>
-  </li>
-  <li>성공 시 처리:
-    <ul>
-      <li>인증 상태 초기화 (<code>authStore.clearAuth()</code>)</li>
-      <li>사용자 관련 서버 캐시 제거</li>
-      <li>홈(<code>/home</code>)으로 이동</li>
-    </ul>
-  </li>
-  <li>실패 시 처리:
-    <ul>
-      <li>클라이언트 인증 상태는 강제로 초기화</li>
-    </ul>
-  </li>
-</ul>
-<hr>
-<h3><strong>회원탈퇴 처리 (Withdraw)</strong></h3>
-<ul>
-<li>방식: Mutation 기반 비동기 요청</li>
-<li>중복 방지:
-<ul>
-<li>확인 모달 + 버튼 Disabled</li>
-</ul>
-</li>
-<li>성공 시:
-<ul>
-<li>인증 상태 초기화</li>
-<li>모든 사용자 데이터 제거</li>
-</ul>
-</li>
-<li>실패 시:
-<ul>
-<li>사용자 상태 유지</li>
-<li>에러 토스트 메시지 표시</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h3><strong>예외 처리 시나리오</strong></h3>
-
-상황 | 처리 방식
--- | --
-OAuth 인증 취소 | /home 이동 + 로그인 바텀시트 노출
-인증 코드 없음 | 인증 상태 초기화
-토큰 교환 실패 | 인증 상태 초기화
-사용자 정보 조회 실패 | 인증 상태 초기화
-프로필 설정 실패 | 에러 메시지 표시 + 입력값 유지
-프로필 수정 실패 | 입력값 유지 + 에러 표시
-로그아웃 중 오류 | 클라이언트 상태 우선 초기화
-Access Token 누락 | 클라이언트 상태 초기화 후 홈 이동
-Access Token 만료 | 클라이언트 상태 초기화 후 홈 이동
-회원탈퇴 실패 | 인증 유지 + 에러 메시지 표시
+- React Hook Form 사용하여 폼 상태 관리 및 유효성 검증 로직 구현.
+    - 각 페이지(예: `CheckoutPage`)에서 폼을 정의할 때는 `useForm()` 훅을 최상단에서 사용.
+    - 복잡한 폼(주소 입력, 결제 정보 입력) 등은 **별도 컴포넌트**(`AddressForm`, `PaymentForm`)로 분리하여 `useFormContext()` 또는 `Controller`를 활용.
+- 유효성 검증 로직
+    - **클라이언트 측**:
+        - React Hook Form의 `register`에 `required`, `pattern` 등 기본 옵션 사용.
+        - [[Yup](https://github.com/jquense/yup)](https://github.com/jquense/yup) 또는 [[Zod](https://github.com/colinhacks/zod)](https://github.com/colinhacks/zod) 같은 **스키마 검증 라이브러리**를 연동해 `resolver` 형태로 적용.
+            - ex> 전화번호 형식, 우편번호 형식, 최대 글자 수 등
+        - 제출 시(`handleSubmit`) 폼 전역의 모든 필드에 대한 **동시 검증**이 이뤄짐.
+    - **서버 측**(백엔드)에서도 별도 검증 로직 존재:
+        - 서버로 전송한 데이터가 유효하지 않을 경우(예: 허용되지 않은 포맷, 중복된 쿠폰 등), API 에러(4xx)로 응답.
+        - **프론트엔드 처리**: 이 에러를 받아서 폼 필드 혹은 전역 알림으로 노출 (예: “이미 사용된 쿠폰입니다.”).
+- 실시간 유효성 검증 (입력 중 또는 focus out 시) 및 제출 시 최종 검증.
+    - 사용 시점: `blur` 시점 또는 `onChange` 시점 등 프로젝트 요구사항에 맞춰 조정.
+    - ex> “주소 필드가 비었을 때는 ‘주소를 입력해 주세요’라는 경고를 실시간 표시.”
+- 백엔드 API 명세에 따른 필드별 유효성 규칙(필수 여부, 형식, 길이 등) 적용.
+- 오류 발생 시 해당 입력 필드 하단에 명확한 오류 메시지 표시 (디자인 가이드 준수).-
 
 ---
 ## **용어 정의 (Glossary)**
