@@ -108,93 +108,94 @@
     - 라우팅
         - Next.js App Router의 `not-found.tsx`로 처리
 
+---
+### 주요 컴포넌트(Components)
 
-### 주요 컴포넌트
-### 1) `AppProviders` : 전역 Provider 집합 컴포넌트
-
-- **개요(Overview)**
+- `AppProviders` : 전역 Provider 집합 컴포넌트
+    
+    **개요(Overview)**
+    
     - 역할 : 앱 전역에서 필요한 Provider를 단일 진입점으로 구성한다.
     - 책임
         - Provider 중첩 순서를 고정하여 “환경 차이로 인한 버그”를 줄인다.
         - 전 도메인 동일한 방식으로 Query/Toast/Auth 상태를 사용하도록 보장한다.
-- **props & Interface**
-    
-    ```tsx
-    interface AppProvidersProps {
-      children: React.ReactNode;
-    }
-    ```
-    
-- **내부 상태 & 이벤트**
-    - 내부 상태 없음
-    - 포함 Provider 예시
-        - `QueryClientProvider`
-        - `ToastProvider`
-        - `BottomSheetProvider`
-- **사용 예시 (Usage)**
-
-```jsx
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html>
-      <body>
-        <AppProviders>{children}</AppProviders>
-      </body>
-    </html>
-  );
-}
-
-```
-
-**에러 처리 / 엣지 케이스**
-
-- Provider 초기화 실패 시 `GlobalErrorBoundary`로 fallback UI 제공
+    - props & Interface
+        
+        ```tsx
+        interface AppProvidersProps {
+          children: React.ReactNode;
+        }
+        ```
+        
+    - **내부 상태 & 이벤트**
+        - 포함 Provider 예시
+            - `QueryClientProvider`
+            - `ToastProvider`
+            - `BottomSheetProvider`
+    - **사용 예시 (Usage)**
+        
+        ```jsx
+        export default function RootLayout({ children }: { children: React.ReactNode }) {
+          return (
+            <html>
+              <body>
+                <AppProviders>{children}</AppProviders>
+              </body>
+            </html>
+          );
+        }
+        
+        ```
+        
+    - **에러 처리 / 엣지 케이스**
+        - Provider 초기화 실패 시 `GlobalErrorBoundary`로 fallback UI 제공
 
 ---
 
-### 2) `GlobalErrorBoundary` : 전역 에러 경계
+- `GlobalErrorBoundary` : 전역 에러 경계
+    
+    **개요 (Overview)**
+    
+    - **역할**: 렌더링/런타임 오류를 UI 레벨에서 포착하여 앱 전체 크래시를 방지한다.
+    - **책임**
+        - 에러 발생 시 공통 에러 UI 제공
+        - 에러 로그(개발 환경 console, 운영 환경 로깅 도구) 표준화
+    - **Props & Interface**
+        
+        ```tsx
+        interface GlobalErrorBoundaryProps {
+          children: React.ReactNode;
+          fallback?: React.ReactNode;
+        }
+        
+        ```
+        
+    - **내부 상태 & 이벤트**
+        - 내부적으로 `error` 상태를 잡고 fallback 렌더링
+        - “다시 시도” 클릭 시 boundary reset
+    - **사용 예시 (Usage)**
+        
+        ```tsx
+        <GlobalErrorBoundary fallback={<ErrorView />}>
+          <AppProviders>{children}</AppProviders>
+        </GlobalErrorBoundary>
+        
+        ```
+        
+    - **에러 처리 / 엣지 케이스**
+        - 네트워크 에러는 Query 레벨에서 처리하고, “렌더링 크래시”만 여기서 담당하도록 책임 분리
 
-**개요 (Overview)**
+---
 
-- **역할**: 렌더링/런타임 오류를 UI 레벨에서 포착하여 앱 전체 크래시를 방지한다.
-- **책임**
-    - 에러 발생 시 공통 에러 UI 제공
-    - 에러 로그(개발 환경 console, 운영 환경 로깅 도구) 표준화
-- **Props & Interface**
-
-```tsx
-interface GlobalErrorBoundaryProps {
-  children: React.ReactNode;
-  fallback?: React.ReactNode;
-}
-
-```
-
-- **내부 상태 & 이벤트**
-    - 내부적으로 `error` 상태를 잡고 fallback 렌더링
-    - “다시 시도” 클릭 시 boundary reset
-- **사용 예시 (Usage)**
-
-```tsx
-<GlobalErrorBoundary fallback={<ErrorView />}>
-  <AppProviders>{children}</AppProviders>
-</GlobalErrorBoundary
-
-```
-
-**에러 처리 / 엣지 케이스**
-
-- 네트워크 에러는 Query 레벨에서 처리하고, “렌더링 크래시”만 여기서 담당하도록 책임 분리
-
-
-### 3) Toast 시스템 : ToastProvider + useToast
-
-- **개요**
+- `Toast 시스템` : ToastProvider + useToast
+    
+    **개요**
+    
     - **역할** : 전 도메인 동일한 방식으로 성공/실패/경고 메시지를 노출한다.
     - **책임**
         - 중복 토스트 방지
         - 네트워크/인증 오류 등 공통 에러 메시지 표준 제공
-- **props & Interface**
+    - **props & Interface**
     
     ```tsx
     type ToastVariant = 'success' | 'error' | 'info';
@@ -212,23 +213,23 @@ interface GlobalErrorBoundaryProps {
     }
     ```
     
-- **사용 예시 (Usage)**
-  
-     ```tsx
-     const { push } = useToast();
-     push({variant:'error',message:'네트워크 오류가 발생했습니다.' });
+    - **사용 예시 (Usage)**
         
-     ```
+        ```tsx
+        const { push } = useToast();
+        push({variant:'error',message:'네트워크 오류가 발생했습니다.' });
         
-- **에러 처리 / 엣지 케이스**
-     - “서버 메시지 그대로 노출”이 아니라 사용자 친화 메시지로 매핑하는 레이어 제공
-- **스타일링**
-     - Tailwind 기반 공통 토스트 UI
-
-
-### 4) AppBootLoader : 앱 초기 로딩 컴포넌트
-
-- **개요(Overview)**
+        ```
+        
+    - **에러 처리 / 엣지 케이스**
+        - “서버 메시지 그대로 노출”이 아니라 사용자 친화 메시지로 매핑하는 레이어 제공
+    - **스타일링**
+        - Tailwind 기반 공통 토스트 UI
+---
+- `AppBootLoader` : 앱 초기 로딩 컴포넌트
+    
+    **개요(Overview)**
+    
     - **역할**
         
         앱 최초 진입 시 아직 아래 정보들이 확정되지 않은 상태에서 사용자에게 보여주는 초기 로딩 UI
@@ -241,7 +242,7 @@ interface GlobalErrorBoundaryProps {
     - **책임**
         - 앱 초기 진입 시 임시 UI 제공
         - 인증/세션/초기 라우팅 판단이 끝날 때 까지 사용자 대기 UX 개선
-- **Props & Interface**
+    - **Props & Interface**
     
     ```tsx
     interface AppBootLoaderProps {
@@ -249,54 +250,91 @@ interface GlobalErrorBoundaryProps {
     }
     ```
     
-- **내부 상태 & 이벤트**
-    - `AppBootLoader` 는 자기 판단을 하지 않는다. 보여줄지 말지는 상위에서 결정한다.
-- **표시/제거 방식**
+    - **내부 상태 & 이벤트**
+        - `AppBootLoader` 는 자기 판단을 하지 않는다. 보여줄지 말지는 상위에서 결정한다.
+    - **표시/제거 방식**
         
-     ```jsx
-     {isBooting && <AppBootLoader />}
-     ```
+        ```jsx
+        {isBooting && <AppBootLoader />}
+        ```
         
-    - isBooting === true
-        - AppBootLoader 표시
-    - isBooting === false
-        - 자동으로 사라짐
-- **에러 처리 / 엣지 케이스**
-     - 복구 가능한 경우 → 로그인 유도 / 홈 이동
-     - 치명적 오류가 발생한 경우 → `/error` 라우팅 또는 `ErrorView` 노출
+        - isBooting === true
+            - AppBootLoader 표시
+        - isBooting === false
+            - 자동으로 사라짐
+    - **에러 처리 / 엣지 케이스**
+        - 복구 가능한 경우 → 로그인 유도 / 홈 이동
+        - 치명적 오류가 발생한 경우 → `/error` 라우팅 또는 `ErrorView` 노출
 
+---
+- **Global UI & System State (Zustand)**
+    
+    앱 전역에서 공유되어야 하는 비-서버 데이터를 관리한다.
+    
+    - 관리 대상 : 인증 상테, 전역 UI, 시스템 설정
+    - 초기화 시점 : 앱 최초 진입시 또는 로그아웃 시
+- `authStore` : 인증 및 세션 관리
+    
+    ```tsx
+    interface AuthState {
+      isLoggedIn: boolean;
+      accessToken: string | null;
+      user: UserProfile | null; // 프로필 이미지, 닉네임 등 최소 정보
+      isBooting: boolean;       // 앱 초기 로딩 여부
+    
+      // Actions
+      setAuth: (token: string, user: UserProfile) => void;
+      clearAuth: () => void;    // 로그아웃 시 모든 전역 상태 초기화 트리거
+      updateUser: (user: UserProfile) => void;
+    }
+    ```
+    
+    - 상태 전이 흐름
+        1. AppBootRouter 실행 → 토큰 유효성 검사
+        2. 성공 시 `setAuth` → 메인 피드 진입
+        3. 실패 / 만료 시 `clearAuth` → 로그인 유도 바텀시트 노출.
+- `uiStore` : 전역 인터랙션 관리
+    
+    ```tsx
+    interface UIState {
+      globalBottomSheet: {
+        isOpen: boolean;
+        type: 'LOGIN_GUIDE' | 'PROFILE_EDIT' | null;
+      };
+      // Actions
+      openBottomSheet: (type: UIState['globalBottomSheet']['type']) => void;
+      closeBottomSheet: () => void;
+    }
+    ```
+    
 
-## 상태 관리 전략(State Management Strategy)
-### 상태 관리 분리 원칙(Core Principles)
-1. 역할 기준 분리
-    - 인증 / UI 제어 등 클라이언트 책임 상태 → Zustand
-    - 서버가 진실의 근원인 데이터 → Tanstack Query
-2. 도메인 간 결합 최소화
-    - 공통 도메인은 특정 비즈니스 도메인의 상태를 소유하지 않는다.
-    - 단, 전 도메인에서 공통으로 참조되는 상태만 관리한다.
-3. 명시적 생명주기
-    - “언제 생성되고, 언제 초기화되는 상태인지”를 스토어 단위로 명확히 정의한다.
+- **Server Cache State (TanStack Query v5)**
+    
+    서버가 진실의 근원(SSOT)인 데이터를 관리하며, **도메인 간 데이터 공유 및 동기화**를 담당한다.
+    
+    - **관리 전략**:
+        - **Zod Integration**: API 응답이 캐시에 저장되기 전, Zod 스키마를 통해 런타임 검증을 수행합니다. 잘못된 데이터는 캐시에 진입하기 전 에러를 발생시켜 UI 크래시를 원천 차단합니다.
+        - **Stale-While-Revalidate**: 공통 정책에 따라 `staleTime`(기본 0~5분)과 `gcTime`을 설정하여 네트워크 비용을 최적화합니다.
+    - **상태 전이 흐름**:
+        1. **Fetch**: Axios 인스턴스가 요청 → Zod 스키마 검증 → Query Cache 저장.
+        2. **Mutation**: 좋아요/수정 액션 발생 → `Optimistic Update`로 UI 우선 반영 → 서버 성공 시 `invalidateQueries`로 최신 데이터 동기화.
+        3. **Error**: 401(인증 만료) 발생 시 `authStore`의 `clearAuth` 호출 및 로그인 바텀시트 팝업.
 
-### UI 일관성 유지 전략
+---
 
-- 공통 컴포넌트는 System 도메인에서만 정의
-- 각 도메인은 이를 조합하여 사용
-- UX 정책
-    - 인증 필요 시 항상 동일한 로그인 바텀시트 UX 제공
-    - 글로벌 로딩은 동일한 패턴으로만 노출
+- **Local State (React `useState` / `useReducer`)**
+    
+    특정 컴포넌트 내부에서만 유효하며, 외부 공유가 불필요한 **휘발성 상태**를 관리합니다.
+    
+    - **관리 대상**: 입력 필드(Input) 값, 로컬 토글(Accordion), 컴포넌트 내부 애니메이션 상태.
+    - **전략**:
+        - Zustand나 Query로 올리지 않고 컴포넌트 생명주기에 맞춥니다.
+        - **Props Drilling 방지**: 로컬 상태가 3단계 이상 하위로 전달될 경우에만 `Context API` 또는 `Local Zustand Store` 사용을 검토합니다.
+
+---
 
 ## 용어 정의(Glossary)
-
-- **System / Common Domain**
     
-    모든 기능 도메인에서 공통으로 사용되는 도메인.
+- **SSOT(Single Source of Truth)** : 서버 데이터를 단일 진실의 근원으로 두고 클라이언트는 캐시된 뷰만을 관리하는 설계 원칙
     
-    인증, 전역 상태, 공통 UI, API 정책 등을 포함한다.
-    
-- **SSOT(Single Source of Truth)**
-    
-    서버 데이터를 단일 진실의 근원으로 두고 클라이언트는 캐시된 뷰만을 관리하는 설계 원칙
-    
-- **Global UI State**
-    
-    페이지를 넘나들며 유지되는 UI 상태
+- **Global UI State** : 페이지를 넘나들며 유지되는 UI 상태
