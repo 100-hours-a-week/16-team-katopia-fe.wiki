@@ -51,7 +51,7 @@
 
 ---
 
-### 2) 프로젝트 폴더 구조 (Folder Structure)
+### 1) 프로젝트 폴더 구조 (Folder Structure)
 
 기능별 응집도를 높이기 위해 Feature-based Architecture를 채택한다.
 
@@ -77,15 +77,15 @@ src/
 
 ---
 
-### 3) 컴포넌트 설계 원칙 (Component Design)
+### 2) 컴포넌트 설계 원칙 (Component Design)
 
-**3-1. 역할 분리**
+**2-1. 역할 분리**
 
 - **Page(라우트)**: 라우팅 파라미터 처리, Server Component로서 초기 데이터 패팅 수행, 여러 Feature 컴포넌트를 조합하여 레이아웃 구성
 - **Feature**: 특정 도메인의 비즈니스 로직 소유, TanStack Query 훅을 직접 호출하여 상태 관리, Shared 컴포넌트에 데이터와 이벤트 핸들러를 주입
 - **Shared(Presentational)**: 도메인 지식이 전혀 없는 순수 UI 컴포넌트, 오직 Props에만 의존하며 재사용성이 가장 높음 , 스타일 가이드의 최소 단위
 
-**3-2. 재사용 기준**
+**2-2. 재사용 기준**
 
 - **Shared 영역 (`shared/components`)**:
     - 프로젝트 전반에서 쓰이는 공통 UI.
@@ -94,7 +94,7 @@ src/
     - 특정 기능에 종속된 UI.
     - **규칙** : 해당 고메인의 데이터 모델을 알고 있어도 되지만, 다른 도메인의 로직을 직접 포함하지 않는다.
 
-**3-3. Props 규칙**
+**2-3. Props 규칙**
 
 - **Props Naming Convention**:
     - **Boolean** : `is`, `has`, `can`, `should` 접두사를 사용한다. (예: `isLoading`, `hasError`, `canEdit`)
@@ -104,7 +104,7 @@ src/
     - `props drilling`을 피하기 위해 children을 적극 활용한다.
     - 복잡한 UI는 내부에서 모든 것을 처리하기 보다 작은 컴포넌트들을 조립하는 방식을 지향한다.
 
-**3-4. 성능 및 안정성 가이드**
+**2-4. 성능 및 안정성 가이드**
 
 - **Memoization 시점**:
     - 모든 컴포넌트에 `memo`를 남용하지 않는다. 렌더링 비용이 큰 리스트 아이템이나, `Context` 영향을 자주 받는 하위 컴포넌트에 한해 성능 측정 후 적용한다.
@@ -114,9 +114,9 @@ src/
 
 ---
 
-### 4) 상태 관리 전략 (State Management)
+### 3) 상태 관리 전략 (State Management)
 
-**4-1. 서버 상태 관리 (TanStack Query v5)**
+**3-1. 서버 상태 관리 (TanStack Query v5)**
 
 - **Query Key 관리 체계 (Factory Pattern)**: 문자열 배열만 사용하지 않고 도메인 별 queryKeys 객체를 정의하여 오타를 방지하고 일관성을 유지한다.
 - **캐싱 및 재요청 정책 (StaleTime/GcTime)**:
@@ -127,7 +127,7 @@ src/
     - **Optimistic Update**: '좋아요'나 '투표'처럼 사용자 반응이 빨라야 하는 인터랙션은 낙관적 업데이트를 적용해 즉각적인 피드백을 제공한다.
 - **데이터 패칭 최적화**: 무한 스크롤은 `useInfiniteQuery`를 사용하며, 커서 기반 페이지네이션을 표준으로 채택한다.
 
-**4-2. 클라이언트 상태 관리(Zustand)**
+**3-2. 클라이언트 상태 관리(Zustand)**
 
 - **스토어 분리(Atimic Stores):**
     - 하나의 거대한 스토어를 지양하고 기능별로 스토어를 분리하여 불필요한 리렌더링을 방지한다.
@@ -135,7 +135,7 @@ src/
     - **원칙** : 서버에서 온 데이터를 Zustand에 복사하여 저장하지 않는다. 서버 데이터는 `useQuery` 결과값을 참조한다.
     - **예외**: 프로필 수정 시 서버 데이터를 불러와서 입력 폼의 초기값으로 세팅하는 등의 '편집용 임시 상태'는 Zustand나 로컬 상태를 활용한다.
 
-**4-3. 전역 인증 상태 및 인가 전략 (Auth & Authorization Strategy)**
+**3-3. 전역 인증 상태 및 인가 전략 (Auth & Authorization Strategy)**
 
 - **인증 데이터 저장 및 관리**
     - **Access Token**: 보안과 성능을 고려하여 클라이언트 메모리(`Zustand authStore`)에 관리한다. API 요청 시 인터셉터를 통해 `Authorization` 헤더에 삽입합니다.
@@ -151,9 +151,9 @@ src/
 
 ---
 
-### 5) API 연동 방식 & 비동기 처리
+### 4) API 연동 방식 & 비동기 처리
 
-**5-1. API Client 설계 (Axios Instance)**
+**4-1. API Client 설계 (Axios Instance)**
 
 - **인스턴스 설정:**
     - `baseURL` : 환경 변수를 기반으로 서버 엔드포인트 설정.
@@ -166,7 +166,7 @@ src/
         2. 재발급 성공 시 실패했던 요청을 새로운 토큰으로 재시도(Retry)한다.
         3. 재발급 실패 시(세션 만료), 전역 상태를 초기화하고 로그인 유도 바텀시트를 활성화한다.
 
-**5-2. 에러 처리 정책**
+**4-2. 에러 처리 정책**
 
 1. 치명적 (Critical) : 시스템 장애, 네트워크 단절, 데이터 없음
     - UI 피드백 방식 : Global/Route Error Boundary
@@ -178,7 +178,7 @@ src/
     - UI 피드백 방식: Field Helper Text
     - 처리: 해당 입력 필드 하단에 붉은색 텍스트로 즉각 표시
 
-**5-3. 로딩 UX 전략 (Loading Experience)**
+**4-3. 로딩 UX 전략 (Loading Experience)**
 
 - **최초 진입 (Skeleton UI)**:
     - Next.js의 `Suspense`와 `loading.tsx`를 활용하여 데이터 로딩 중 실제 콘텐츠의 구조와 유사한 스켈레톤 UI를 제공한다.
@@ -188,15 +188,15 @@ src/
 - **버튼 액션 (Loading State)**:
     - 투표, 좋아요, 폼 제출 버튼은 클릭 시 Spinner로 변경하고 `disabled` 처리하여 API 중복 호출을 방지한다.
 
-**5-4. 비동기 데이터 정합성 유지 (Sync Policy)**
+**4-4. 비동기 데이터 정합성 유지 (Sync Policy)**
 
 - **Optimistic Update (낙관적 업데이트)**:
     - 투표나 좋아요처럼 성공 확률이 높고 즉각적인 반응이 필요한 기능은 서버 응답 전에 UI를 먼저 업데이트한다.
     - API 실패 시에는 `TanStack Query`의 `onSettled`를 통해 이전 상태로 롤백처리한다.
 
 ---
-<h3>6) 반응형 디자인 지원 전략(Responsive Design Strategy)</h3>
-<p><strong>6-1. Mobile-First 및 Breakpoint 규격</strong></p>
+<h3>5) 반응형 디자인 지원 전략(Responsive Design Strategy)</h3>
+<p><strong>5-1. Mobile-First 및 Breakpoint 규격</strong></p>
 <p>패션 SNS 특성상 모바일을 기본으로 설계하고, 화면이 커짐에 따라 레이아웃을 확장하는 Mobile-First 방식을 채택한다. Tailwind CSS의 기본 규격을 준수하되 프로젝트 환경에 맞춰 커스텀한다.</p>
 
 Breakpoint | Viewport Range | 주요 레이아웃 전략
@@ -208,7 +208,7 @@ lg (Desktop L) | 1200px ~ 1535px | 고정 컨테이너 폭(Max-width), 여백 �
 xl (Wide) | > 1536px | 초고해상도 대응 및 와이드 스크린 레이아웃
 
 
-<p><strong>6-2. 레이아웃 및 성능 최적화 원칙</strong></p>
+<p><strong>5-2. 레이아웃 및 성능 최적화 원칙</strong></p>
 <ol>
 <li><strong>CLS 최소화:</strong>
 <ul>
@@ -223,7 +223,7 @@ xl (Wide) | > 1536px | 초고해상도 대응 및 와이드 스크린 레이아�
 </ul>
 </li>
 </ol>
-<p><strong>6-3. 고도화된 이미지 최적화 (next/image 전략)</strong></p>
+<p><strong>5-3. 고도화된 이미지 최적화 (next/image 전략)</strong></p>
 <ul>
 <li><strong>포맷 최적화</strong>: WebP 및 AVIF 포맷을 우선적으로 지원하여 원본 대비 용량을 30~50% 절감한다.</li>
 <li><strong>Sizes 속성 필수 적용</strong>: 브라우저가 최적의 이미지 크기를 미리 알 수 있도록 <code>sizes</code> 속성을 전략적으로 작성한다.
@@ -242,9 +242,9 @@ xl (Wide) | > 1536px | 초고해상도 대응 및 와이드 스크린 레이아�
 
 ---
 
-### 7) 코드 컨벤션 (Coding Convention)
+### 6) 코드 컨벤션 (Coding Convention)
 
-**7-1. 네이밍 규칙 (Naming Convention)**
+**6-1. 네이밍 규칙 (Naming Convention)**
 
 - **파일 및 컴포넌트**: PascalCase를 사용하며, 파일명과 대표 컴포넌트 명을 일치시킨다.
 - **함수 및 변수**: camelCase를 사용한다.
@@ -253,7 +253,7 @@ xl (Wide) | > 1536px | 초고해상도 대응 및 와이드 스크린 레이아�
     - **접미사 활용**: API 응답 모델은 `DTO`, 컴포넌트 Props는 `Props`를 붙여 구분한다.
 - **커스텀 훅**: 반드시 use 접두사로 시작하며 camelCase를 따른다.
 
-**7-2. Import 규칙 (Import Order)**
+**6-2. Import 규칙 (Import Order)**
 
 1. **React 및 Next.js 라이브러리**: `react`, `next/*`
 2. **외부 라이브러리 (External)**: `zustand`, `axios`, `lucide-react` 등
@@ -262,16 +262,16 @@ xl (Wide) | > 1536px | 초고해상도 대응 및 와이드 스크린 레이아�
 
 ---
 
-### 8) Lint / Formatting (정적 분석 & 포맷)
+### 7) Lint / Formatting (정적 분석 & 포맷)
 
-**8-1. ESLint 설정 (Static Analysis)**
+**7-1. ESLint 설정 (Static Analysis)**
 
 - **no-console**: `production` 환경에서는 `console.log` 사용을 금지한다.
 - **react-hooks/rules-of-hooks**: 훅의 호출 순서와 규칙을 강제한다.
 - **jsx-a11y**: 이미지 `alt` 태그 필수 등 기본적인 웹 접근성 규칙을 체크한다.
 - **@typescript-eslint/no-unused-vars**: 사용하지 않는 변수가 남아있지 않도록 엄격히 제한한다.
 
-**8-2. Prettier 설정 (Formatting)**
+**7-2. Prettier 설정 (Formatting)**
 
 - `semi: true` (세미콜론 사용)
 - `singleQuote: true` (홀따옴표 사용)
@@ -280,8 +280,8 @@ xl (Wide) | > 1536px | 초고해상도 대응 및 와이드 스크린 레이아�
 - `trailingComma: 'all'` (멀티라인 시 마지막 콤마 추가)
 
 ---
-<h3>9) 지원 브라우저 범위 (Browser Compatibility)</h3>
-<p><strong>9-1. 공식 지원 대상</strong></p>
+<h3>8) 지원 브라우저 범위 (Browser Compatibility)</h3>
+<p><strong>8-1. 공식 지원 대상</strong></p>
 
 플랫폼 | 브라우저 | 지원 버전 | 비고
 -- | -- | -- | --
@@ -293,17 +293,17 @@ Mobile | iOS Safari | 최신 2개 메이저 버전 | 아이폰 사용자 필수 
   | Samsung Internet | 최신 2개 메이저 버전 | 국내 안드로이드 높은 점유율 고려
 
 
-<p><strong>9-2. 지원 제외 및 대응 정책</strong></p>
+<p><strong>8-2. 지원 제외 및 대응 정책</strong></p>
 <ul>
 <li><strong>Internet Explorer (IE)</strong>: 전 버전 지원 대상에서 제외한다. 접근 시 &quot;지원하지 않는 브라우저&quot; 안내 페이지로 리다이렉트하거나 안내 메시지를 노출한다.</li>
 </ul>
 <hr>
-<h3>10) Polyfill 전략</h3>
-<p><strong>10-1. 기본 폴리필(Next.js 내장)</strong></p>
+<h3>9) Polyfill 전략</h3>
+<p><strong>9-1. 기본 폴리필(Next.js 내장)</strong></p>
 <ul>
 <li><strong>SWC 기반 컴파일</strong>: Next.js의 기본 컴파일러(SWC)가 제공하는 기본 폴리필 세트를 활용합니다. 이는 <code>Promise</code>, <code>Symbol</code>, <code>Object.assign</code> 등 ES6+의 핵심 기능을 자동으로 포함합니다.</li>
 </ul>
-<p><strong>10-2. 조건부 및 수동 폴리필 (Conditional Load)</strong></p>
+<p><strong>9-2. 조건부 및 수동 폴리필 (Conditional Load)</strong></p>
 <ul>
 <li><strong>IntersectionObserver</strong>: 무한 스크롤 및 이미지 지연 로딩(Lazy Loading)의 핵심 API이다. 지원하지 않는 환경(매우 구형 모바일 등)을 대비하여 <code>polyfill.io</code> 또는 동적 <code>import()</code>를 통해 로드한다.</li>
 <li><strong>ResizeObserver</strong>: 반응형 레이아웃 감지에 사용되는 API로, 필요 시 별도 폴리필을 추가한다.</li>
@@ -312,14 +312,14 @@ Mobile | iOS Safari | 최신 2개 메이저 버전 | 아이폰 사용자 필수 
 
 ---
 
-### 11) 테스트 전략 (Testing)
+### 10) 테스트 전략 (Testing)
 
-**11-1. 크로스 브라우징 테스트**
+**10-1. 크로스 브라우징 테스트**
 
 - **실기기 테스트**: 주요 타겟인 iPhone(iOS Safari)과 Galaxy(Android Chrome) 환경에서 실제 터치 인터랙션과 스크롤 성능을 테스트한다.
 - **가상 환경**: BrowserStack이나 LambdaTest를 활용하여 지원 대상에 포함된 다양한 버전의 데스크탑 브라우저 레이아웃을 검증한다.
 
-**11-2. 배포 전 자동 검사**
+**10-2. 배포 전 자동 검사**
 
 - **Lighthouse**: 성능 및 웹 표준 준수 여부를 측정하여 호환성 문제가 성능 점수에 영향을 주는지 모니터링한다.
 - **CI/CD Pipeline**: 빌드 시 `type-check`와 함께 `browserslist` 기준에 부합하는지 확인하는 단계를 거친다.
