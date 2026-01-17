@@ -326,7 +326,7 @@ Mobile | iOS Safari | 최신 2개 메이저 버전 | 아이폰 사용자 필수 
 
 ---
 
-## 용어 정의 (Glossary) (Optional)
+## 용어 정의 (Glossary)
 
 - **RQ(React Query)**: 서버 상태 캐싱/동기화 라이브러리(TanStack Query)
 - **SSR**: Server-Side Rendering (요청 시 서버 렌더)
