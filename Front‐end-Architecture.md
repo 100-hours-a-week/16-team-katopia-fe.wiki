@@ -25,7 +25,9 @@
 * **[Post 도메인 테크스펙 문서](./Step-3-Post-도메인-테크스펙-문서)**
 * **핵심 내용:** 도메인 단위의 컴포넌트 구조, 서버/클라이언트 상태 관리 전략, API 연동 시점 및 비동기 예외 처리 정의
 
-### 3️⃣ [Phase 4] 도메인 테크 스펙 (Tech Spec) 
+### 3️⃣ [Phase 4] 프론트엔드 개발 표준 및 구조 설계서 (FE Architecture & Standards)
+* **[프론트엔드 개발 표준 및 구조 설계서 (FE Architecture & Standards)](https://github.com/100-hours-a-week/16-team-katopia-fe/wiki/Step-4-%ED%94%84%EB%A1%A0%ED%8A%B8%EC%97%94%EB%93%9C-%EA%B0%9C%EB%B0%9C-%ED%91%9C%EC%A4%80-%EB%B0%8F-%EA%B5%AC%EC%A1%B0-%EC%84%A4%EA%B3%84%EC%84%9C-(FE-Architecture-&-Standards))**
+* **핵심 내용:** Feature 기반 아키텍처와 서버/클라이언트 상태 분리를 통한 성능 최적화 프론트엔드 설계
 
 
 ---
@@ -44,10 +46,10 @@
 
 | 단계 | 기간 | 주요 업무 | 상태 |
 | :--- | :--- | :--- | :--- |
-| **Step 1-3** | 2026.01.19 ~ | 시스템 설계 및 도메인 테크 스펙 문서화 | 🟢 Progress |
-| **Sprint 1** | 2026.01 ~ | OAuth 로그인, 피드 UI 및 게시글 CRUD | ⚪ Todo |
-| **Sprint 2** | 2026.02 ~ | 북마크, 팔로우, 투표 시스템 기능 확장 | ⚪ Todo |
-| **Sprint 3** | 2026.03 ~ | 알림 센터, 검색 고도화 및 최종 QA | ⚪ Todo |
+| **Step 1-3** | 2026.01.19 ~ | 시스템 설계 및 도메인 테크 스펙 문서화 | 🔵 COMPLETE |
+| **Sprint 1** | 2026.01 ~ | OAuth 로그인, 피드 UI 및 게시글 CRUD | 🔵 COMPLETE |
+| **Sprint 2** | 2026.02 ~ | 북마크, 팔로우, 투표 시스템 기능 확장 | 🔵 COMPLETE |
+| **Sprint 3** | 2026.03 ~ | 알림 센터, 그룹채팅, 검색 고도화 및 최종 QA | 🔵 COMPLETE |
 
 ---
 
